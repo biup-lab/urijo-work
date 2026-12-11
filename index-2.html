@@ -919,6 +919,9 @@ body.wide{padding-bottom:0}
 .tcard .tdh,.tcard>.td:first-child{padding-top:34px}
 .tcard .pick{gap:14px;min-height:180px!important;max-height:300px}
 .tcard .etc{margin-top:22px}
+/* 기타: 박스·테두리 없이 글자만 연하게 (누르면 아래에서 선택 창이 올라와요) */
+.tcard .etc{border:0;background:none;box-shadow:none;border-radius:10px;width:auto;display:block;margin:14px auto 0;padding:10px 18px;opacity:.7;color:var(--text)}
+.tcard .etc:active{opacity:.45}
 .tcard .saved{margin-top:22px}
 .tcard .thint{padding-top:34px}
 
@@ -1086,7 +1089,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1211-3";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1211-4";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
