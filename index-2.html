@@ -1299,7 +1299,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1212-13";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1212-14";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -1780,41 +1780,24 @@ function todoAdd(){
   draw(); openDim();
 }
 
-let lvWho = "";   // 휴무 달력에서 조장이 고른 조원 ("" = 나)
-function lvChips(){
-  if(!isLeader()) return "";
-  const names = S.team.crew.map(p=>p.n).filter(n=>n!==S.name);
-  return `<div class="lvw"><button class="${lvWho?"":"on"}" data-who="">나</button>${names.map(n=>`<button class="${lvWho===n?"on":""}" data-who="${esc(n)}">${esc(n)}</button>`).join("")}</div>`;
-}
-function lvBind(){ document.querySelectorAll("#v-leave [data-who]").forEach(b=>b.onclick=()=>{ lvWho = b.dataset.who; renderLeave(); }); }
-function renderLeaveFor(n){   // 조장: 조원 한 명의 쉬는 날 달력 (눌러서 대신 넣기)
-  const {y,m} = lm, first = mk(y,m,1), dim = mk(y,m+1,0).getDate(), t = todayK(), off = (first.getDay()+6)%7;
-  const mine = {}; teamLeaves(y,m).forEach(x=>{ if(x.n===n) mine[x.k] = x; });
-  let cells = "<div></div>".repeat(off);
-  for(let i=1;i<=dim;i++){ const d = mk(y,m,i), k = ymd(d), dw = d.getDay(), h = HOL[k], x = mine[k], w = isRest(d,k) ? wkOf(k)[n] : "";
-    let inner = `<span class="n">${i}</span>`;
-    if(x) inner += `<span class="chip c-${x.t}">${LBL[x.t]||x.t}</span>`;
-    else if(w==="w") inner += `<span class="chip c-w">출근</span>`; else if(w==="o") inner += `<span class="chip c-o">쉼</span>`;
-    else if(h) inner += `<span class="hn">${h[0]}</span>`;
-    cells += `<button class="cell ${dw===6&&!h?"sat":""} ${(dw===0||h)?"red":""} ${k===t?"today":""} ${x?"lv":""}" data-k="${k}">${inner}</button>`; }
-  document.getElementById("v-leave").innerHTML = `
-    <h1 class="h1">${esc(n)}님은 언제 쉬나요?</h1>
-    <p class="qsub">날짜를 눌러 대신 넣어주세요</p>
-    ${lvChips()}
-    <div class="mnav"><button id="lp" aria-label="이전 달">‹</button><b>${y}년 ${m+1}월</b><button id="ln" aria-label="다음 달">›</button></div>
-    <div class="cal"><div class="wk"><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div><div>일</div></div><div class="grid">${cells}</div>
-      <div class="legend"><span><i class="c-a"></i>연차</span><span><i class="c-h"></i>반차</span><span><i class="c-m"></i>월차</span><span><i class="c-w"></i>주말 출근</span></div></div>`;
-  document.getElementById("lp").onclick=()=>{ lm = shift(lm,-1); renderLeave(); };
-  document.getElementById("ln").onclick=()=>{ lm = shift(lm,1); renderLeave(); };
-  lvBind();
-  document.querySelectorAll("#v-leave .cell").forEach(b=>b.onclick=()=>{ const k = b.dataset.k, d = new Date(k+"T00:00:00");
-    if(!isRest(d,k)) return leadPick(k, n);
+/* 조장: 휴무 달력에서 날짜를 누르면 — 나와 조원 이름이 나오고, 이름을 눌러 그 사람 쉬는 날을 넣어요 (예전 '이번 달' 방식 그대로) */
+function lvDay(k){
+  const d = new Date(k+"T00:00:00"), rest = isRest(d,k), lv = teamLeaves(d.getFullYear(), d.getMonth()).filter(o=>o.k===k), wk = rest ? wkOf(k) : {};
+  const names = S.team.crew.map(p=>p.n).filter(n=>n!==S.name), sh = document.getElementById("sheet"), r = S.rec[k];
+  const mine = LBL[r] || (r==="5"||r==="6" ? r+"시" : r==="w" ? "출근" : r==="o" ? "쉼" : "");
+  const st = n => { const x = lv.find(o=>o.n===n); return x ? (LBL[x.t]||x.t)+(x.reason?" · "+esc(x.reason):"") : rest ? (wk[n]==="w"?"출근":wk[n]==="o"?"쉼":"") : ""; };
+  sh.innerHTML = `<h3>${md(d)} ${HOL[k]?HOL[k][0]:DOW[d.getDay()]+"요일"}</h3><p>이름을 눌러 정하세요.</p>
+    <div class="linfo"><button class="ldr" data-ln=""><span>${esc(S.name||"나")} <em class="tme">나</em></span><b class="${mine?"on":""}">${mine||(rest?"미정":"근무")} ›</b></button>
+      ${names.map(n=>{ const x = st(n); return `<button class="ldr" data-ln="${esc(n)}"><span>${esc(n)}</span><b class="${x?"on":""}">${x||(rest?"미정":"근무")} ›</b></button>`; }).join("")}</div>
+    <button class="close" id="cls">닫기</button>`;
+  sh.querySelectorAll("[data-ln]").forEach(b=>b.onclick=()=>{ const n = b.dataset.ln; closeDim(); setTimeout(()=>{
+    if(!n) return leaveModal(k);
+    if(!rest) return leadPick(k, n);
     const cur = wkOf(k)[n];
-    modal(`${esc(n)} · ${md(d)}`, "이날 출근하나요?", [{v:"w",l:"출근해요",on:cur==="w"},{v:"o",l:"쉬어요",on:cur==="o"}].concat(cur?[{v:"del",l:"체크 지우기",del:1,full:1}]:[]), v=>wkSet(k, n, v==="del"?"":v)); });
+    modal(`${esc(n)} · ${md(d)}`, "이날 출근하나요?", [{v:"w",l:"출근해요",on:cur==="w"},{v:"o",l:"쉬어요",on:cur==="o"}].concat(cur?[{v:"del",l:"체크 지우기",del:1,full:1}]:[]), v=>wkSet(k, n, v==="del"?"":v)); }, 60); });
+  document.getElementById("cls").onclick = closeDim; openDim();
 }
 function renderLeave(){
-  if(lvWho && (!isLeader() || !S.team.crew.some(p=>p.n===lvWho))) lvWho = "";
-  if(lvWho) return renderLeaveFor(lvWho);
   const {y,m} = lm, first = mk(y,m,1), dim = mk(y,m+1,0).getDate(), t = todayK();
   const off = (first.getDay()+6)%7;
   let cells = ""; const list = [], oth = {};
@@ -1835,7 +1818,6 @@ function renderLeave(){
   document.getElementById("v-leave").innerHTML = `
     <h1 class="h1">이번달 언제 쉬세요?</h1>
     <p class="qsub">날짜를 클릭해 근무를 기록하세요</p>
-    ${lvChips()}
     <div class="mnav"><button id="lp" aria-label="이전 달">‹</button><b>${y}년 ${m+1}월</b><button id="ln" aria-label="다음 달">›</button></div>
     <div class="fillb"><span>${m+1}월 평일 한 번에</span><button data-fill="5">전부 5시</button><button data-fill="6">전부 6시</button></div>
     ${lastFill && lastFill.ym===y+"-"+m ? `<p class="undof">평일을 ${lastFill.t}시로 채웠어요. 날짜를 눌러 하나씩 바꿀 수 있어요. <button class="lnk" id="undoFill">되돌리기</button></p>`:""}
@@ -1846,11 +1828,10 @@ function renderLeave(){
     ${wkList(y,m)}`;
   document.getElementById("lp").onclick=()=>{ lm = shift(lm,-1); renderLeave(); };
   document.getElementById("ln").onclick=()=>{ lm = shift(lm,1); renderLeave(); };
-  lvBind();
   document.querySelectorAll("#v-leave [data-fill]").forEach(b=>b.onclick=()=>fillWeek(b.dataset.fill));
   const uf = document.getElementById("undoFill"); if(uf) uf.onclick = ()=>{ Object.entries(lastFill.prev).forEach(([k,v])=>{ if(v) S.rec[k] = v; else delete S.rec[k]; }); lastFill = null; save(); renderLeave(); toast("채우기 전으로 되돌렸어요"); };
   document.querySelectorAll("#v-leave [data-cok]").forEach(b=>b.onclick=()=>{ const x = myEntry(b.dataset.cok); if(x){ x.cok = true; x.cokAt = Date.now(); } save(); renderLeave(); toast("조장님께 확인했다고 알렸어요"); });
-  document.querySelectorAll("#v-leave .cell").forEach(b=>b.onclick=()=>{ b.classList.add("sel"); setTimeout(()=>leaveModal(b.dataset.k),120); });
+  document.querySelectorAll("#v-leave .cell").forEach(b=>b.onclick=()=>{ b.classList.add("sel"); setTimeout(()=>(isLeader() ? lvDay : leaveModal)(b.dataset.k),120); });
 }
 function leaveModal(k){
   const d = new Date(k+"T00:00:00"), r = S.rec[k];
