@@ -1076,6 +1076,30 @@ body.tdbg .foot,body.tdbg footer{background:none}
 .tdots i.fut{border:0;background:#E5E8EB}
 .tdots em{font-style:normal;font-size:10px;color:var(--sub);line-height:8px}
 .tmc2:active{background:#F5F7FA}
+/* 조장 오늘 현황: 5시·6시 두 박스 */
+.t2wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 16px}
+.t2b{background:var(--card);border-radius:24px;padding:20px 16px 18px;min-height:260px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 24px -16px rgba(0,37,84,.3);cursor:pointer;border:2px solid transparent;-webkit-user-select:none;user-select:none}
+.t2b:active{transform:scale(.98)}
+.t2b.t5{border-color:#DCE7FB}
+.t2b.t6{border-color:var(--discovery)}
+.t2h{display:flex;align-items:baseline;justify-content:space-between}
+.t2h b{font-size:22px;font-weight:800;color:var(--discovery);letter-spacing:-.02em}
+.t2h span{font-size:14px;color:var(--sub)}
+.t2n{display:flex;flex-direction:column;gap:8px}
+.t2n span{font-size:17px;font-weight:600;padding:9px 12px;border-radius:12px;background:#F2F6FD}
+.t2n span small{font-size:11px;color:var(--sub);margin-left:6px;font-weight:400}
+.t2n em{font-style:normal;color:#B0B8C1;font-size:14px;margin-top:auto}
+.t2off{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 2px 14px}
+.t2off>span{font-size:13px;color:var(--sub);margin-right:2px}
+.t2off .tnm{font-size:14.5px;padding:7px 12px}
+.t2un{font-size:13px;color:var(--sub);margin:0 2px 14px}
+.t2g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+.t2p{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:16px 8px;font:inherit;font-size:17px;font-weight:700;color:var(--text)}
+.t2p small{display:block;font-size:11px;font-weight:400;color:var(--sub);margin-top:2px}
+.t2p.on{border-color:var(--discovery);background:var(--discovery);color:#fff}
+.t2p.on small{color:#C9D8F5}
+.t2q{display:flex;gap:8px;justify-content:center;margin:0 0 14px}
+.t2q button{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;color:var(--sub)}
 .tmleg2{display:flex;justify-content:center;gap:16px;font-size:12px;color:var(--sub);margin:10px 0 0;border-top:1px solid var(--line);padding-top:10px}
 .tmleg2 span{display:flex;align-items:center;gap:6px}
 .tdy{margin:4px 0 16px}
@@ -1257,7 +1281,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1212-7";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1212-8";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -2074,7 +2098,56 @@ function renderTeam(){
   document.querySelectorAll("#navTeam button").forEach(b=>b.classList.toggle("on", b.dataset.s===tsub));
   bindTeam();
 }
+/* 오늘 현황: 박스 두 개(평일 5시·6시 / 주말·공휴일 출근·쉼) — 한쪽만 고르면 나머지는 자동으로 다른 쪽 */
+function t2Mode(){ const k = todayK(), wk = isRest(new Date(), k);
+  return wk ? {k, wk, A:"w", B:"o", la:"출근", lb:"쉬어요", ta:"출근하는 사람", tb:"쉬는 사람"} : {k, wk, A:"5", B:"6", la:"5시 퇴근", lb:"6시 퇴근", ta:"5시 퇴근하는 사람", tb:"6시 퇴근하는 사람"}; }
+function t2Cur(M,p){ return M.wk ? (wkOf(M.k)[p.n]||"") : p.r; }
+function t2Can(M,p){ return M.wk ? !["a","h","m","x","l","e"].includes(p.r) : canBulk(p.r); }
+function t2Set(M,p,v){
+  if(p.me){ S.rec[M.k] = v; if(M.wk && S.byLead) delete S.byLead[M.k]; return; }
+  if(M.wk){ const W = S.team.wkp = S.team.wkp||{}, o = W[M.k] = W[M.k]||{}; o[p.n] = v; shQueue([shRow(M.k, p.n, v, "", S.leader||S.name)]); }
+  else if(p._i>=0){ S.team.crew[p._i].r = v; shQueue([shRow(M.k, p.n, v, "", S.name)]); }
+}
+function teamToday2(){
+  const M = t2Mode(), L = members(), sb = L.find(p=>p.sub);
+  const box = (t,lab) => { const arr = L.filter(p=>t2Can(M,p) && t2Cur(M,p)===t);
+    return `<div class="t2b ${t===M.B?"t6":"t5"}" role="button" tabindex="0" data-pick="${t}"><div class="t2h"><b>${lab}</b><span>${arr.length}명</span></div>
+      <div class="t2n">${arr.length ? arr.map(p=>`<span>${esc(p.n)}${p.role==="leader"?"<small>조장</small>":""}</span>`).join("") : `<em>눌러서 고르기</em>`}</div></div>`; };
+  const off = L.filter(p=>!t2Can(M,p)), un = L.filter(p=>t2Can(M,p) && !t2Cur(M,p));
+  return `
+    ${allBan()}${remStrip()}
+    <div class="t2wrap">${box(M.A,M.la)}${box(M.B,M.lb)}</div>
+    ${off.length?`<div class="t2off"><span>쉬는 사람</span>${off.map(p=>`<button class="tnm" data-i="${L.indexOf(p)}">${esc(p.n)}<small>${TST[p.r]||p.r}</small></button>`).join("")}</div>`:""}
+    ${un.length?`<p class="t2un">아직 안 정한 사람 ${un.length}명 · 박스를 눌러 정해주세요</p>`:""}
+    <div class="tsend">
+      <p>${un.length?`아직 <em>${un.length}명</em>이 정해지지 않았어요.`:"다 정해졌어요. 반장님께 보내면 끝이에요."}</p>
+      <button class="tcta" id="img">반장님께 보내기</button>
+      <div class="tlinks"><button id="share">단톡방 문구 복사</button>${un.length?'<button id="nudge">재촉 문구 복사</button>':""}</div>
+    </div>
+    <p class="subl">박스를 눌러 한쪽 명단만 고르면, 나머지는 다른 쪽으로 들어가요. 쉬는 사람 이름을 누르면 바꿀 수 있어요. ${sb?`조장님 쉬는 날엔 부조장 ${esc(sb.n)}님이 보내요.`:""}</p>`;
+}
+function teamPick(t){
+  const M = t2Mode(), L = members().filter(p=>t2Can(M,p)), o = t===M.A ? M.B : M.A, sh = document.getElementById("sheet");
+  const lab = v => v===M.A ? M.la : M.lb, sel = new Set(L.filter(p=>t2Cur(M,p)===t).map(p=>p.n));
+  const draw = ()=>{
+    sh.innerHTML = `<h3>${t===M.A?M.ta:M.tb}</h3><p>고른 사람은 ${lab(t)}, 나머지는 자동으로 ${lab(o)}</p>
+      <div class="t2g">${L.map(p=>`<button class="t2p ${sel.has(p.n)?"on":""}" data-n="${esc(p.n)}">${esc(p.n)}${p.role==="leader"?"<small>조장</small>":p.me?"<small>나</small>":""}</button>`).join("")}</div>
+      <div class="t2q"><button id="t2all">전부 ${lab(t)}</button><button id="t2none">전부 ${lab(o)}</button></div>
+      <div class="opts"><button class="opt full" id="t2ok">${lab(t)} ${sel.size}명 · ${lab(o)} ${L.length-sel.size}명으로 정하기</button></div>
+      <button class="close" id="cls">닫기</button>`;
+    sh.querySelectorAll(".t2p").forEach(b=>b.onclick=()=>{ const n = b.dataset.n; sel.has(n) ? sel.delete(n) : sel.add(n); draw(); });
+    document.getElementById("t2all").onclick = ()=>{ L.forEach(p=>sel.add(p.n)); draw(); };
+    document.getElementById("t2none").onclick = ()=>{ sel.clear(); draw(); };
+    document.getElementById("t2ok").onclick = ()=>{
+      L.forEach(p=>{ const v = sel.has(p.n) ? t : o; if(t2Cur(M,p)===v && !p.auto) return; t2Set(M,p,v); });
+      if(!M.wk && L.length && (sel.size===L.length || sel.size===0)){ const all = sel.size ? t : o; S.team.allOut = {date:M.k, t:all, by:S.leader||S.name, at:Date.now()}; S.synced = S.synced||{}; S.synced.all = "all|"+M.k+"|"+S.team.allOut.at; }
+      save(); closeDim(); renderTeam(); toast(`${lab(t)} ${sel.size}명 · ${lab(o)} ${L.length-sel.size}명으로 정했어요`); };
+    document.getElementById("cls").onclick = closeDim;
+  };
+  draw(); openDim();
+}
 function teamToday(){
+  return teamToday2();   // 평일 5시·6시 / 주말·공휴일 출근·쉼 — 박스 두 개
   const L = members(), c = tcount(L);
   const G = [["5","5시 퇴근",p=>p.r==="5"],["6","6시 퇴근",p=>p.r==="6"],["a","연차",p=>p.r==="a"],["h","반차",p=>p.r==="h"],["m","월차",p=>p.r==="m"],["w","주말 출근",p=>p.r==="w",1],["o","쉬어요",p=>p.r==="o",1],["s","특이사항",p=>["x","e","l"].includes(p.r),1],["n","미체크",p=>p.r==="",1]];
   const rows = G.map(([k,label,f,hideEmpty])=>{
@@ -2233,6 +2306,7 @@ function bindTeam(){
   if(q("img")) q("img").onclick = tImg;
   if(q("nban")) q("nban").onclick = noteSheet;
   if(q("bulk")) q("bulk").onclick = bulkModal;
+  V.querySelectorAll("[data-pick]").forEach(b=>{ b.onclick = ()=>teamPick(b.dataset.pick); b.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); teamPick(b.dataset.pick); } }; });
   if(q("upc")) q("upc").onclick = ()=>{ tsub = "month"; go("team"); };
   if(q("logout")) q("logout").onclick = ()=>{ S.leader = null; cat = "me"; save(); applyRole(); go("today"); toast("로그아웃했어요"); };
   if(q("share")) q("share").onclick = ()=>tText(tShare(), "조 단톡방에 보낼 문구");
