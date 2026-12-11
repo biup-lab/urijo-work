@@ -1233,7 +1233,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1212-4";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1212-5";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -3643,7 +3643,7 @@ function remUpcoming(){
   return out; }
 let remSnooze = "";
 function remCheck(){
-  if(VIEWAS || !isLeader() || view==="admin") return;
+  if(TEST || VIEWAS || !isLeader() || view==="admin") return;   // 테스트 사본에선 안 띄워요
   const el = document.getElementById("rem");
   if(!el || el.classList.contains("show") || document.getElementById("dim").classList.contains("show")) return;
   const ack = S.remAck||{}, L = remUpcoming().filter(x=>!ack[x.key]); if(!L.length) return;
