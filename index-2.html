@@ -964,6 +964,23 @@ body.wide{padding-bottom:0}
 .tdta{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:14px;font:inherit;font-size:16px;line-height:1.6;background:var(--card);color:var(--text);resize:vertical;margin-bottom:12px}
 .tdta:focus{outline:none;border-color:#8FAAE0}
 .tcard .pick.wk:last-child{margin-bottom:auto}
+/* 이번 주 요일 띠: 동그라미 안에 요일, 밑에 날짜 — 오늘만 색이 채워져요 */
+.tcard .wstrip{display:flex;justify-content:space-between;gap:4px;margin:auto 0;padding:18px 2px}
+.tcard .wstrip~.etc{margin-top:auto}
+.tcard .wstrip+.wsh,.tcard .wstrip+.qsub{margin:-8px 0 16px}
+.tcard .wsh{font-size:13.5px;color:#E97A7D;margin:0}
+.wsd{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.wsd i{font-style:normal;width:40px;height:40px;max-width:100%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#4E5968;background:#F2F4F6;letter-spacing:-.02em;overflow:hidden;white-space:nowrap}
+.wsd b{font-size:13px;font-weight:500;color:#8B95A1}
+.wsd.sat i{color:#5B7FC4;background:#EDF2FB}
+.wsd.sun i{color:#E5676B;background:#FDEFEF}
+.wsd.past i{opacity:.55} .wsd.past b{opacity:.6}
+.wsd.on i{background:var(--discovery);color:#fff;font-weight:700;box-shadow:0 6px 14px -6px rgba(0,48,135,.55)}
+.wsd.on.sat i{background:#5B7FC4;box-shadow:0 6px 14px -6px rgba(91,127,196,.6)}
+.wsd.on.sun i{background:#E5676B;box-shadow:0 6px 14px -6px rgba(229,103,107,.6)}
+.wsd.on b{color:var(--discovery);font-weight:700}
+.wsd.on.sat b{color:#5B7FC4} .wsd.on.sun b{color:#E5676B}
+html:not([lang="ko"]) .wsd i{font-size:12px}
 .meall{max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .linfo div span{flex:none;margin-right:14px}.linfo div b{text-align:right;word-break:keep-all}
 .wklist{margin-top:14px;background:var(--card);border-radius:20px;padding:16px 16px 6px}
@@ -1108,6 +1125,7 @@ const HOL = {
  "2027-12-25":["성탄절",1],"2027-12-27":["대체공휴일",1]
 };
 const DOW = ["일","월","화","수","목","금","토"];
+var WXR = {i:0};   // 날씨 넘김: 지금 보이는 문구 번호
 const LV = {m:"월차",h:"반차",a:"연차"};
 const LBL = {m:"월차",h:"반차",a:"연차",w:"출근",x:"결근",e:"조퇴",l:"휴무"};
 const EH = {10:2,11:3,12:4,13:4,14:5,15:6,16:7};
@@ -1117,7 +1135,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1211-6";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1212-1";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -1276,17 +1294,20 @@ function renderToday(){
     if(!S.rec[k0] && f0 && !isRest(d0,k0) && !(S.noAuto||{})[k0]){ S.rec[k0] = f0; S.autoK = k0; save(); } }
   const d = new Date(), k = ymd(d), r = S.rec[k], dw = d.getDay(), h = HOL[k];
   const dl = md(d)+" "+DOW[dw]+"요일";
+  const mon = mk(d.getFullYear(), d.getMonth(), d.getDate()-((dw+6)%7));   // 이번 주 월요일 — 일요일까지 그대로, 월요일에 새 주로
+  const wk = `<div class="wstrip" role="img" aria-label="${dl}">${[0,1,2,3,4,5,6].map(o=>{ const x = mk(mon.getFullYear(), mon.getMonth(), mon.getDate()+o), xk = ymd(x), xd = x.getDay();
+    const cls = (xd===0 || HOL[xk]) ? "sun" : xd===6 ? "sat" : ""; return `<span class="wsd ${cls} ${xk===k?"on":""} ${xk<k?"past":""}"><i>${DOW[xd]}</i><b>${x.getDate()}</b></span>`; }).join("")}</div>`;
   const st = stats(d.getFullYear(), d.getMonth()), miss = missing(d.getFullYear(), d.getMonth());
   let inner = "";
   if(r==="m"||r==="a"||r==="x"||r==="l"){
     inner = `<div class="td">${dl}</div><h1 class="q">오늘은 ${LBL[r]}${josa(LBL[r])}</h1><p class="qsub">${r==="x"||r==="l"?"몸 잘 챙기세요. 나오게 되셨다면 아래 버튼을 눌러주세요.":"푹 쉬세요. 출근하게 되셨다면 아래 버튼을 눌러주세요."}</p><button class="etc" id="undoLv">${LBL[r]} 취소하고 퇴근 시간 고르기</button>`;
   } else if(isRest(d,k) && r!=="5" && r!=="6"){
-    inner = `${wxHTML()}${mealHTML()}${allBan()}${leadOffToday()}<h1 class="tdh">${dl}${h?` · ${h[0]}`:""}</h1>
+    inner = `${wxHTML()}${mealHTML()}${allBan()}${leadOffToday()}${wk}${h?`<p class="wsh">${h[0]}</p>`:""}
     <div class="pick wk">
       <button class="pbtn ${r==="w"?"on":""}" data-t="w"><span class="big">출근했어요</span><span class="small">${dw===0?"출근 체크":"5시 퇴근"}</span></button>
       <button class="pbtn ${r==="o"?"on":""}" data-t="o"><span class="big">쉬었어요</span><span class="small">출근 안 함</span></button></div>`;
   } else {
-    inner = `${wxHTML()}${mealHTML()}${allBan()}${leadOffToday()}<h1 class="tdh">${dl}</h1>${r==="h"?`<p class="qsub">오늘은 반차예요</p>`:r==="e"?`<p class="qsub">오늘 ${((S.memo[k]||{}).out>12?(S.memo[k]||{}).out-12:(S.memo[k]||{}).out)}시 조퇴로 체크돼 있어요</p>`:""}
+    inner = `${wxHTML()}${mealHTML()}${allBan()}${leadOffToday()}${wk}${r==="h"?`<p class="qsub">오늘은 반차예요</p>`:r==="e"?`<p class="qsub">오늘 ${((S.memo[k]||{}).out>12?(S.memo[k]||{}).out-12:(S.memo[k]||{}).out)}시 조퇴로 체크돼 있어요</p>`:""}
     ${r==="h"?"":`<div class="pick">
       <button class="pbtn ${r==="5"?"on":""}" data-t="5"><span class="big">5시 퇴근</span><span class="small">8시간</span></button>
       <button class="pbtn ${r==="6"?"on":""}" data-t="6"><span class="big">6시 퇴근</span><span class="small">8시간 + 연장 1.5</span></button></div>`}
@@ -1388,9 +1409,10 @@ function wxFit(){ const el = document.getElementById("wxbox"); if(!el) return; c
   let f = parseFloat(getComputedStyle(b).fontSize), g = mm ? parseFloat(getComputedStyle(mm).fontSize) : 0;
   for(let i=0; i<12 && row.scrollWidth > row.clientWidth + 1 && f > 12; i++){ f -= .5; b.style.fontSize = f+"px"; if(mm && g > 10){ g -= .4; mm.style.fontSize = g+"px"; } } }
 window.addEventListener("resize", ()=>wxFit());
-/* 메인 날씨 한 줄: 5초마다 "어제보다 ~" ↔ "내일은 오늘보다 ~" 가 위로 넘어가요 */
+/* 메인 날씨 한 줄: 5초마다 "어제보다 ~" ↔ "내일은 오늘보다 ~" 가 위로 넘어가요
+   지금 몇 번째 문구인지(WXR.i)를 따로 기억해요 — 1분마다 화면을 새로 그려도 처음 문구로 튀지 않고, 늘 5초 간격으로 넘어가요 */
 setInterval(()=>{ const el = document.getElementById("wxbox"), r = el && el.querySelector(".wxroll"); if(!r || document.hidden) return;
-  const L = [...r.querySelectorAll(".wxr")], i = L.findIndex(x=>x.classList.contains("on")), cur = L[i<0?0:i], nx = L[((i<0?0:i)+1) % L.length];
+  const L = [...r.querySelectorAll(".wxr")], cur = L[WXR.i % L.length]; WXR.i = (WXR.i + 1) % L.length; const nx = L[WXR.i];
   cur.classList.remove("on"); cur.classList.add("out");
   nx.classList.remove("out"); nx.style.transition = "none"; void nx.offsetWidth; nx.style.transition = ""; nx.classList.add("on"); }, 5000);   // 다음 문구는 항상 밑에서 올라오게
 const wxTone = c => c==null ? "" : c<=1 ? "sun" : c<=3 ? "cloud" : c>=51 ? "rain" : "cloud";
@@ -1424,7 +1446,7 @@ function wxHTML(){
   const chip = w.rain>=50 ? `<span class="wxc">${WXI.umb}${w.rain}%</span>` : (w.h7!=null && w.h7<=0) ? `<span class="wxc">${WXI.cold}${r0(w.h7)}°</span>` : "";
   // 메인엔 "어제보다 몇 도" 한 줄만. 누르면 일주일 날씨.
   return `<button class="wx wx3d ${dir}" id="wxbox"${w.demo?` title="${T.demo}"`:""}>
-    <div class="wx1"><span class="wxi ${wxTone(w.code)}">${ic}</span>${roll.length>1 ? `<div class="wxroll">${roll.map(([x,m,c],i)=>`<div class="wxr ${c}${i?"":" on"}"><b>${x}</b>${m}</div>`).join("")}</div>` : `<b>${main}</b><span class="wxmm">${T.min} ${r0(w.min)}° ${T.max} ${r0(w.max)}°</span>`}${w.demo?`<em class="wxe">${S.lang && S.lang!=="ko" ? "demo" : "예시"}</em>`:`<span class="wxgo">›</span>`}</div></button>`;
+    <div class="wx1"><span class="wxi ${wxTone(w.code)}">${ic}</span>${roll.length>1 ? `<div class="wxroll">${roll.map(([x,m,c],i)=>`<div class="wxr ${c}${i===(WXR.i % roll.length)?" on":""}"><b>${x}</b>${m}</div>`).join("")}</div>` : `<b>${main}</b><span class="wxmm">${T.min} ${r0(w.min)}° ${T.max} ${r0(w.max)}°</span>`}${w.demo?`<em class="wxe">${S.lang && S.lang!=="ko" ? "demo" : "예시"}</em>`:`<span class="wxgo">›</span>`}</div></button>`;
 }
 
 let lastFill = null;
