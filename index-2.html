@@ -1093,6 +1093,18 @@ body.tdbg .foot,body.tdbg footer{background:none}
 .t2off>span{font-size:13px;color:var(--sub);margin-right:2px}
 .t2off .tnm{font-size:14.5px;padding:7px 12px}
 .t2un{font-size:13px;color:var(--sub);margin:0 2px 14px}
+.t2send{margin-top:0;padding:19px;font-size:18px;border-radius:20px;box-shadow:0 10px 22px -12px rgba(0,48,135,.6)}
+.t2b{min-height:0}
+.t2n span{font-size:19px;padding:13px 14px}
+.t2h b{font-size:25px}
+.sdw{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;scrollbar-width:none;margin:0 -2px}
+.sdw::-webkit-scrollbar{display:none}
+.sds{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;gap:12px;min-width:0}
+.sdmsg{white-space:pre-wrap;font-size:17px;line-height:1.75;flex:1;margin:0}
+.sdimg{width:100%;max-height:46vh;object-fit:contain;border-radius:14px;border:1px solid var(--line);background:#F2F4F6}
+.sdd{display:flex;justify-content:center;gap:7px;margin:12px 0 4px}
+.sdd i{width:8px;height:8px;border-radius:50%;background:#D1D6DB;display:block}
+.sdd i.on{background:var(--discovery);width:20px;border-radius:99px}
 .t2g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
 .t2p{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:16px 8px;font:inherit;font-size:17px;font-weight:700;color:var(--text)}
 .t2p small{display:block;font-size:11px;font-weight:400;color:var(--sub);margin-top:2px}
@@ -1281,7 +1293,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1212-10";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1212-11";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -2097,6 +2109,7 @@ function renderTeam(){
   document.getElementById("v-team").innerHTML = (pc?`<button class="nban" id="nban"><span class="nbd">${pc}</span><span><b>새 소식 ${pc}건</b><small>조원이 넣은 쉬는 날을 확인해 주세요</small></span><em>보기 ›</em></button>`:"") + body + `<p class="subl" style="text-align:center;margin-top:18px">${esc(S.leader||"")} 조장 화면</p>`;
   document.querySelectorAll("#navTeam button").forEach(b=>b.classList.toggle("on", b.dataset.s===tsub));
   bindTeam();
+  try{ t2Fit(); }catch(e){}
 }
 /* 오늘 현황: 박스 두 개(평일 5시·6시 / 주말·공휴일 출근·쉼) — 한쪽만 고르면 나머지는 자동으로 다른 쪽 */
 function t2Mode(){ const k = todayK(), wk = isRest(new Date(), k);
@@ -2118,11 +2131,18 @@ function teamToday2(){
     ${allBan()}
     <div class="t2wrap">${box(M.A,M.la)}${box(M.B,M.lb)}</div>
     ${un.length?`<p class="t2un">아직 안 정한 사람 ${un.length}명 · 박스를 눌러 정해주세요</p>`:""}
-    <div class="tsend">
-      <button class="tcta" id="img">반장님께 보내기</button>
-      <div class="tlinks"><button id="share">단톡방 문구 복사</button>${un.length?'<button id="nudge">재촉 문구 복사</button>':""}</div>
-    </div>`;
+    <button class="tcta t2send" id="img">반장님께 보내기</button>
+    ${un.length?'<div class="tlinks"><button id="nudge">재촉 문구 복사</button></div>':""}`;
 }
+function t2Fit(){   // 오늘 현황: 두 박스가 화면을 채우게 (보내기 버튼은 탭 바로 위)
+  const w = document.querySelector("#v-team .t2wrap"); if(!w || document.getElementById("v-team").hidden) return;
+  w.style.minHeight = "0px";
+  const nav = document.getElementById("navTeam"), tabH = nav ? nav.offsetHeight : 70, doc = document.documentElement;
+  const ft = document.querySelector("footer.credit"), wr = w.getBoundingClientRect(), end = ft ? ft.getBoundingClientRect().bottom : wr.bottom;
+  const extra = end - wr.bottom, top = wr.top + window.scrollY;   // 박스 아래(보내기 버튼·하단 표기) 높이
+  w.style.minHeight = Math.max(260, window.innerHeight - top - extra - tabH - 10) + "px";
+}
+window.addEventListener("resize", ()=>{ try{ t2Fit(); }catch(e){} });
 function teamPick(t){
   const M = t2Mode(), L = members().filter(p=>t2Can(M,p)), o = t===M.A ? M.B : M.A, sh = document.getElementById("sheet");
   const lab = v => v===M.A ? M.la : M.lb, sel = new Set(L.filter(p=>t2Cur(M,p)===t).map(p=>p.n));
@@ -2300,7 +2320,7 @@ let delArm = ""; function confirmDel(n){ if(delArm===n){ delArm=""; return true;
 function bindTeam(){
   const V = document.getElementById("v-team"), q = id => document.getElementById(id);
   V.querySelectorAll(".trow,.tnm").forEach(b=>b.onclick=()=>tMem(+b.dataset.i));
-  if(q("img")) q("img").onclick = tImg;
+  if(q("img")) q("img").onclick = tSend;
   if(q("nban")) q("nban").onclick = noteSheet;
   if(q("bulk")) q("bulk").onclick = bulkModal;
   V.querySelectorAll("[data-pick]").forEach(b=>{ b.onclick = ()=>teamPick(b.dataset.pick); b.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); teamPick(b.dataset.pick); } }; });
@@ -2335,11 +2355,12 @@ function tConfirm(t){
     [{v:"ok",l:`${t}시로 확정`,full:1}], ()=>{ S.team.conf = {t, at:Date.now(), date:todayK()}; save(); renderTeam(); toast(`${t}시 퇴근으로 확정했어요`); });
 }
 function tShare(){
-  const L = members(), cf = tconf(), d = new Date();
-  const nm = f => L.filter(f).map(p=>p.n).join(", ");
-  let s = `[${teamFull()}] ${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]}) 퇴근 현황`;
-  const a6 = nm(p=>p.r==="6"), a5 = nm(p=>p.r==="5"), ah = nm(p=>["m","a","h"].includes(p.r)), ao = nm(p=>["x","e","l"].includes(p.r));
-  if(a5) s += `\n5시: ${a5}`; if(a6) s += `\n6시: ${a6}`; if(ah) s += `\n월차·휴가: ${ah}`; if(ao) s += `\n특이사항: ${ao}`;
+  const M = t2Mode(), L = members(), d = new Date();
+  const A = L.filter(p=>t2Can(M,p) && t2Cur(M,p)===M.A), B = L.filter(p=>t2Can(M,p) && t2Cur(M,p)===M.B), nm = a => a.map(p=>p.n).join(", ");
+  const ah = nm(L.filter(p=>["m","a","h"].includes(p.r))), ao = nm(L.filter(p=>["x","e","l"].includes(p.r)));
+  let s = `[${teamFull()}] ${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]}) ${M.wk?"출근":"퇴근"} 현황`;
+  s += `\n${M.wk?"출근":"5시"} ${A.length}명: ${nm(A)||"없음"}`; s += `\n${M.wk?"쉼":"6시"} ${B.length}명: ${nm(B)||"없음"}`;
+  if(ah) s += `\n월차·휴가: ${ah}`; if(ao) s += `\n특이사항: ${ao}`;
   return s;
 }
 function tText(txt, title){
@@ -2377,12 +2398,30 @@ async function tImg(){
       if(p.role==="leader"){ const nw = x.measureText(p.n).width; x.fillStyle="#6B7684"; x.font=`500 28px ${F}`; x.fillText("조장", bx+66+nw+14, cy+CH/2+4); } });
   });
   x.textBaseline="alphabetic"; x.fillStyle="#8B95A1"; x.font=`500 30px ${F}`; x.fillText(`${hm(Date.now())} 기준`, P+6, H-44);
-  const url = cv.toDataURL("image/png"), sh = document.getElementById("sheet");
-  sh.innerHTML = `<h3>반장님께 보낼 이미지</h3><p>공유하기를 누르고 카카오톡에서 반장님을 고르세요.</p><img src="${url}" alt="오늘 퇴근 현황" style="width:100%;border-radius:12px;border:1px solid var(--line);margin-bottom:12px"><button class="big-btn" id="shImg">이미지 공유하기</button><p style="margin:10px 0 0;font-size:12px">공유 창이 안 뜨면 이미지를 길게 눌러 저장한 뒤 카톡에서 보내주세요.</p><button class="close" id="cls">닫기</button>`;
+  return cv;
+}
+async function tSend(){
+  const cv = await tImg(), txt = tShare(), d = new Date(), sh = document.getElementById("sheet");
+  sh.innerHTML = `<h3>반장님께 보내기</h3><p>옆으로 밀면 이미지로도 보낼 수 있어요.</p>
+    <div class="sdw" id="sdw">
+      <div class="sds"><div class="msg sdmsg">${esc(txt)}</div><button class="big-btn" id="shTxt">글로 보내기</button></div>
+      <div class="sds"><img src="${cv.toDataURL("image/png")}" alt="오늘 현황" class="sdimg"><button class="big-btn" id="shImg">이미지로 보내기</button></div>
+    </div>
+    <div class="sdd" id="sdd"><i class="on"></i><i></i></div>
+    <button class="close" id="cls">닫기</button>`;
+  const w = document.getElementById("sdw"), dots = [...document.querySelectorAll("#sdd i")];
+  w.onscroll = ()=>{ const i = Math.round(w.scrollLeft / w.clientWidth); dots.forEach((x,j)=>x.classList.toggle("on", j===i)); };
+  dots.forEach((x,j)=>x.onclick=()=>w.scrollTo({left:j*w.clientWidth, behavior:"smooth"}));
   document.getElementById("cls").onclick = closeDim;
+  const copy = ()=>{ const ok = ()=>toast("복사했어요. 카톡에 붙여넣으세요");
+    const fb = ()=>{ const ta = document.createElement("textarea"); ta.value = txt; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); ok(); }catch(e){ toast("길게 눌러 직접 복사해 주세요"); } ta.remove(); };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(fb); else fb(); };
+  document.getElementById("shTxt").onclick = async ()=>{
+    try{ if(navigator.share){ await navigator.share({text:txt}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
+    copy(); };   // 공유 창이 없는 폰은 복사로
   document.getElementById("shImg").onclick = ()=>cv.toBlob(async b=>{
-    const f = new File([b], `퇴근현황_${d.getMonth()+1}월${d.getDate()}일.png`, {type:"image/png"});
-    try{ if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:"오늘 퇴근 현황"}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
+    const f = new File([b], `현황_${d.getMonth()+1}월${d.getDate()}일.png`, {type:"image/png"});
+    try{ if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:"오늘 현황"}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
     toast("이미지를 길게 눌러 저장해 주세요");
   }, "image/png");
   openDim();
@@ -2482,6 +2521,7 @@ const I18N = {
 "추가하기":["Add","Добавить","Qoʻshish","එකතු කරන්න"],"지금 매일 할 일":["Current daily habits","Текущие привычки","Hozirgi odatlar","දැනට ඇති"],"빼기":["Remove","Убрать","Olib tashlash","ඉවත් කරන්න"],
 "한 번 더 누르면 빠져요":["Tap again to remove","Нажмите ещё раз","Yana bosing","නැවත ඔබන්න"],
 "연차·휴가":["Leave","Отпуск","Taʼtil","නිවාඩු"],"오늘 출근":["Working today","Сегодня на работе","Bugun ishda","අද වැඩ"],"아직 안 정함":["Not decided","Не решено","Hal qilinmagan","තීරණය නැත"],
+"반장님께 보내기":["Send to foreman","Отправить бригадиру","Brigadirga yuborish","යවන්න"],"글로 보내기":["Send as text","Отправить текстом","Matn yuborish","පෙළ ලෙස"],"이미지로 보내기":["Send as image","Отправить картинкой","Rasm yuborish","රූපයක් ලෙස"],"옆으로 밀면 이미지로도 보낼 수 있어요.":["Swipe sideways to send as an image.","Смахните, чтобы отправить картинкой.","Rasm uchun yonga suring.","රූපය සඳහා පැත්තට තල්ලු කරන්න."],
 "할 일 리스트":["To-do list","Список дел","Vazifalar","කළ යුතු දේ"],
 "날짜를 눌러 할 일을 적어두세요":["Tap a date to write your to-dos","Нажмите на дату, чтобы записать дела","Vazifani yozish uchun sanani bosing","කළ යුතු දේ ලිවීමට දිනය ඔබන්න"],
 "할 일 적기":["Add to-do","Добавить дело","Vazifa qoʻshish","එකතු කරන්න"],
