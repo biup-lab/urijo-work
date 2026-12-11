@@ -919,6 +919,9 @@ body.wide{padding-bottom:0}
 .tcard .tdh,.tcard>.td:first-child{padding-top:34px}
 .tcard .pick{gap:14px;min-height:180px!important;max-height:300px}
 .tcard .etc{margin-top:22px}
+/* 기타: 박스·테두리 없이 글자만 연하게 (누르면 아래에서 선택 창이 올라와요) */
+.tcard .etc{border:0;background:none;box-shadow:none;border-radius:10px;width:auto;display:block;margin:14px auto 0;padding:10px 18px;opacity:.7;color:var(--text)}
+.tcard .etc:active{opacity:.45}
 .tcard .saved{margin-top:22px}
 .tcard .thint{padding-top:34px}
 
@@ -938,6 +941,29 @@ body.wide{padding-bottom:0}
 .tcard .saved{min-height:0}
 .tcard .tdh{margin:auto 0 16px}
 .tcard .thint{padding-top:38px}
+/* 날짜+5시·6시 버튼을 위(식단)와 아래(기타) 사이 한가운데로 */
+.tcard .tdh~.etc{margin-top:auto}
+/* 할 일 리스트 */
+#v-todo .h1{font-size:19px;margin:18px 2px 4px}
+#v-todo .qsub{font-size:12.5px;margin:0 2px 14px;color:var(--sub)}
+.tdlist{background:var(--card);border-radius:22px;padding:6px 16px;box-shadow:0 6px 20px -12px rgba(0,37,84,.18)}
+.tdr{display:flex;align-items:flex-start;gap:16px;width:100%;border:0;background:none;text-align:left;padding:18px 2px;border-bottom:1px solid var(--line);font:inherit;color:var(--text)}
+.tdr:last-child{border-bottom:0}
+.tdr:active{opacity:.6}
+.tdd{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tdd i{font-style:normal;font-size:12px;color:var(--sub)}
+.tdd i.sat{color:#5B7FC4} .tdd i.red{color:#E97A7D}
+.tdd b{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.tdm{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding-top:2px}
+.tdl{font-size:15.5px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.tdl::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#8FAAE0;margin:0 8px 3px 0;vertical-align:middle}
+.tde{font-size:14.5px;color:#B0B8C1;padding-top:8px}
+.tdr.on .tdd i{color:var(--trust);font-weight:700}
+.tdr.on .tdd b{color:var(--trust)}
+.tdr.past{opacity:.55}
+.tdta{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:14px;font:inherit;font-size:16px;line-height:1.6;background:var(--card);color:var(--text);resize:vertical;margin-bottom:12px}
+.tdta:focus{outline:none;border-color:#8FAAE0}
+.tcard .pick.wk:last-child{margin-bottom:auto}
 .meall{max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .linfo div span{flex:none;margin-right:14px}.linfo div b{text-align:right;word-break:keep-all}
 .wklist{margin-top:14px;background:var(--card);border-radius:20px;padding:16px 16px 6px}
@@ -963,6 +989,11 @@ body.wide{padding-bottom:0}
 .wx3d .wx1 b{white-space:nowrap;flex:none}
 .wx3d .wxmm{margin-left:auto}
 .wx3d .wxgo{margin-left:4px;flex:none}
+.wxroll{display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;flex:1 1 0;min-width:0}
+.wxr{grid-area:1/1;display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;transform:translateY(100%);opacity:0;transition:transform .6s cubic-bezier(.22,.8,.3,1),opacity .6s ease}
+.wxr.on{transform:translateY(0);opacity:1}
+.wxr.out{transform:translateY(-100%);opacity:0}
+@media (prefers-reduced-motion:reduce){ .wxr{transition:opacity .4s ease} .wxr,.wxr.out{transform:none} }
 @media (max-width:380px){.wx.wx3d{padding:13px 12px}.wx3d .wx1{gap:6px}.wx3d .wxi,.wx3d .wxi svg{width:21px;height:21px}}
 .wxgo{margin-left:auto;color:#8FA3C4;font-size:20px;line-height:1}
 .wkbox{background:linear-gradient(180deg,#5B8FD9 0%,#3D6FC2 100%);border-radius:20px;padding:6px 18px;color:#fff;box-shadow:0 8px 20px rgba(30,70,150,.25)}
@@ -1031,15 +1062,17 @@ body.wide{padding-bottom:0}
   <section id="v-today"></section>
   <section id="v-leave" hidden></section>
   <section id="v-sheet" hidden></section>
+  <section id="v-todo" hidden></section>
   <section id="v-admin" hidden></section>
   <footer class="credit"><div class="shst" id="shst"></div><button class="langf" id="langb"></button><div>제작 안두현 <span id="appv" style="opacity:.6"></span></div></footer>
 </main>
 
 <nav class="tabs" id="navMe" aria-label="내 근무 화면 이동">
-  <div class="in">
+  <div class="in" style="--tn:4">
     <button data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>오늘 퇴근</button>
     <button data-v="leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>쉬는 날 계획</button>
     <button data-v="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>내 출근표</button>
+    <button data-v="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l1.5 1.5L8 5.5M4 12.5l1.5 1.5L8 11.5M4 18.5l1.5 1.5L8 17.5M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5"/></svg>할 일 리스트</button>
   </div>
 </nav>
 <nav class="tabs" id="navTeam" aria-label="우리 조 화면 이동" hidden>
@@ -1081,7 +1114,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1210-1";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1211-5";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -1276,19 +1309,24 @@ const WX = {lat:35.505, lon:129.42, place:{ko:"울산",en:"Ulsan",ru:"Ульса
 const WXK = "teamwork2-wx";
 let wxData = null, wxErr = false, wxBusy = false;
 const WXT = {
-  ko:{min:"최저",max:"최고",in:"출근",out:"퇴근",same:"어제랑 비슷해요",warm:d=>`어제보다 ${d}° 따뜻해요`,cold:d=>`어제보다 ${d}° 추워요`,
+  ko:{train:p=>`내일 비 ${p}% · 우비 챙기세요`,tfreeze:"내일 아침 영하 · 장갑 챙기세요",tsame:"내일은 오늘이랑 비슷해요",twarm:d=>`내일은 오늘보다 ${d}° 따뜻해요`,tcold:d=>`내일은 오늘보다 ${d}° 추워요`,
+      min:"최저",max:"최고",in:"출근",out:"퇴근",same:"오늘은 어제랑 비슷해요",warm:d=>`오늘은 어제보다 ${d}° 따뜻해요`,cold:d=>`오늘은 어제보다 ${d}° 추워요`,
       morn:"출근길",freeze:"아침 영하예요 · 장갑·넥워머 챙기세요",rain:p=>`일하는 시간 비 확률 ${p}% · 우비 챙기세요`,hot:"더운 날이에요 · 물 자주 드세요",
       h:h=>`${h>12?h-12:h}시`,demo:"미리보기 예시 · 실제 주소에선 매일 자동으로 바뀌어요",load:"오늘 날씨 불러오는 중…"},
-  en:{min:"Low",max:"High",in:"Start",out:"Finish",same:"About the same as yesterday",warm:d=>`${d}° warmer than yesterday`,cold:d=>`${d}° colder than yesterday`,
+  en:{train:p=>`Rain ${p}% tomorrow · raincoat`,tfreeze:"Below zero tomorrow · gloves",tsame:"Tomorrow about the same as today",twarm:d=>`Tomorrow ${d}° warmer than today`,tcold:d=>`Tomorrow ${d}° colder than today`,
+      min:"Low",max:"High",in:"Start",out:"Finish",same:"Today about the same as yesterday",warm:d=>`Today ${d}° warmer than yesterday`,cold:d=>`Today ${d}° colder than yesterday`,
       morn:"Morning",freeze:"Below zero this morning · bring gloves",rain:p=>`Rain chance ${p}% during work · bring a raincoat`,hot:"Hot day · drink water often",
       h:h=>`${h>12?h-12:h}${h<12?"am":"pm"}`,demo:"Preview sample · updates daily on the real site",load:"Loading weather…"},
-  ru:{min:"Мин",max:"Макс",in:"Начало",out:"Конец",same:"Почти как вчера",warm:d=>`На ${d}° теплее, чем вчера`,cold:d=>`На ${d}° холоднее, чем вчера`,
+  ru:{train:p=>`Завтра дождь ${p}% · дождевик`,tfreeze:"Завтра мороз · перчатки",tsame:"Завтра почти как сегодня",twarm:d=>`Завтра на ${d}° теплее, чем сегодня`,tcold:d=>`Завтра на ${d}° холоднее, чем сегодня`,
+      min:"Мин",max:"Макс",in:"Начало",out:"Конец",same:"Сегодня почти как вчера",warm:d=>`Сегодня на ${d}° теплее, чем вчера`,cold:d=>`Сегодня на ${d}° холоднее, чем вчера`,
       morn:"Утро",freeze:"Утром мороз · возьмите перчатки",rain:p=>`Вероятность дождя ${p}% в рабочее время · возьмите дождевик`,hot:"Жарко · пейте больше воды",
       h:h=>`${h}:00`,demo:"Пример · на настоящем сайте обновляется каждый день",load:"Загрузка погоды…"},
-  uz:{min:"Eng past",max:"Eng yuqori",in:"Ish boshi",out:"Ish oxiri",same:"Kechagiga oʻxshash",warm:d=>`Kechagidan ${d}° iliqroq`,cold:d=>`Kechagidan ${d}° sovuqroq`,
+  uz:{train:p=>`Ertaga yomgʻir ${p}% · yomgʻirpoʻsh`,tfreeze:"Ertaga sovuq · qoʻlqop",tsame:"Ertaga bugungiga oʻxshash",twarm:d=>`Ertaga bugungidan ${d}° iliqroq`,tcold:d=>`Ertaga bugungidan ${d}° sovuqroq`,
+      min:"Eng past",max:"Eng yuqori",in:"Ish boshi",out:"Ish oxiri",same:"Bugun kechagiga oʻxshash",warm:d=>`Bugun kechagidan ${d}° iliqroq`,cold:d=>`Bugun kechagidan ${d}° sovuqroq`,
       morn:"Ertalab",freeze:"Ertalab sovuq · qoʻlqop oling",rain:p=>`Ish vaqtida yomgʻir ehtimoli ${p}% · yomgʻirpoʻsh oling`,hot:"Issiq kun · koʻp suv iching",
       h:h=>`${h}:00`,demo:"Namuna · haqiqiy saytda har kuni yangilanadi",load:"Ob-havo yuklanmoqda…"},
-  si:{min:"අවම",max:"උපරිම",in:"වැඩ ආරම්භය",out:"වැඩ අවසානය",same:"ඊයේට සමානයි",warm:d=>`ඊයේට වඩා ${d}° උණුසුම්`,cold:d=>`ඊයේට වඩා ${d}° සීතල`,
+  si:{train:p=>`හෙට වැසි ${p}% · වැසි කබාය`,tfreeze:"හෙට උදේ ශීතලයි · අත්වැසුම්",tsame:"හෙට අදට සමානයි",twarm:d=>`හෙට අදට වඩා ${d}° උණුසුම්`,tcold:d=>`හෙට අදට වඩා ${d}° සීතල`,
+      min:"අවම",max:"උපරිම",in:"වැඩ ආරම්භය",out:"වැඩ අවසානය",same:"අද ඊයේට සමානයි",warm:d=>`අද ඊයේට වඩා ${d}° උණුසුම්`,cold:d=>`අද ඊයේට වඩා ${d}° සීතල`,
       morn:"උදෑසන",freeze:"උදේ ශීතලයි · අත්වැසුම් ගන්න",rain:p=>`වැඩ කාලයේ වැසි ඉඩ ${p}% · වැසි කබාය ගන්න`,hot:"උණුසුම් දවසක් · නිතර වතුර බොන්න",
       h:h=>`${h}:00`,demo:"උදාහරණය · සැබෑ අඩවියේ දිනපතා යාවත්කාලීන වේ",load:"කාලගුණය පූරණය වෙමින්…"}
 };
@@ -1337,10 +1375,21 @@ function wxLoad(force){
 }
 /* 날씨 한 줄이 넘치면 글씨를 조금씩 줄여서 한 줄에 맞춰요 (화살표·기온은 그대로) */
 function wxFit(){ const el = document.getElementById("wxbox"); if(!el) return; const row = el.querySelector(".wx1"), b = row && row.querySelector("b"), mm = row && row.querySelector(".wxmm"); if(!b) return;
+  const rl = row.querySelector(".wxroll");
+  if(rl){   // 넘어가는 문구: 칸마다 따로 맞춰요 (짧은 문구는 큰 글씨 그대로, 긴 문구만 조금 작게)
+    rl.querySelectorAll(".wxr").forEach(x=>{ const tb = x.querySelector("b"), tm = x.querySelector(".wxmm"); tb.style.fontSize = ""; if(tm) tm.style.fontSize = "";
+      let f = parseFloat(getComputedStyle(tb).fontSize), g = tm ? parseFloat(getComputedStyle(tm).fontSize) : 0;
+      for(let i=0; i<16 && x.scrollWidth > x.clientWidth + 1 && f > 11.5; i++){ f -= .5; tb.style.fontSize = f+"px"; if(tm && g > 10){ g -= .4; tm.style.fontSize = g+"px"; } } });
+    return; }
   b.style.fontSize = ""; if(mm) mm.style.fontSize = "";
   let f = parseFloat(getComputedStyle(b).fontSize), g = mm ? parseFloat(getComputedStyle(mm).fontSize) : 0;
   for(let i=0; i<12 && row.scrollWidth > row.clientWidth + 1 && f > 12; i++){ f -= .5; b.style.fontSize = f+"px"; if(mm && g > 10){ g -= .4; mm.style.fontSize = g+"px"; } } }
 window.addEventListener("resize", ()=>wxFit());
+/* 메인 날씨 한 줄: 5초마다 "어제보다 ~" ↔ "내일은 오늘보다 ~" 가 위로 넘어가요 */
+setInterval(()=>{ const el = document.getElementById("wxbox"), r = el && el.querySelector(".wxroll"); if(!r || document.hidden) return;
+  const L = [...r.querySelectorAll(".wxr")], i = L.findIndex(x=>x.classList.contains("on")), cur = L[i<0?0:i], nx = L[((i<0?0:i)+1) % L.length];
+  cur.classList.remove("on"); cur.classList.add("out");
+  nx.classList.remove("out"); nx.style.transition = "none"; void nx.offsetWidth; nx.style.transition = ""; nx.classList.add("on"); }, 5000);   // 다음 문구는 항상 밑에서 올라오게
 const wxTone = c => c==null ? "" : c<=1 ? "sun" : c<=3 ? "cloud" : c>=51 ? "rain" : "cloud";
 /* 일주일 날씨 (누르면) */
 function wxWeek(){
@@ -1360,11 +1409,19 @@ function wxHTML(){
   const avg = (a,b)=> a==null||b==null ? null : (a+b)/2, t = avg(w.min,w.max), y = avg(w.ymin,w.ymax);
   let main = T.load, dir = "";
   if(t!=null && y!=null){ const v = Math.round(t-y); main = Math.abs(v)<1 ? T.same : v>0 ? T.warm(v) : T.cold(-v); dir = v>=1 ? "up" : v<=-1 ? "down" : ""; }
+  // 내일 날씨: 오늘과 비교 (일주일 날씨에서 내일 줄)
+  const td0 = new Date(todayK()+"T00:00:00"), tmk = ymd(mk(td0.getFullYear(), td0.getMonth(), td0.getDate()+1)), tm = (w.week||[]).find(x=>x.d===tmk);
+  const tt = tm ? avg(tm.min, tm.max) : null; let next = "";
+  if(t!=null && tt!=null){ const v = Math.round(tt-t); next = Math.abs(v)<1 ? T.tsame : v>0 ? T.twarm(v) : T.tcold(-v); }
+  // 내일 챙길 것: 비 확률 50% 이상이면 우비, 아니면 내일 최저가 영하면 장갑 (둘 다 아니면 안 나와요)
+  const tip = !tm ? "" : (tm.rain!=null && tm.rain>=50) ? T.train(tm.rain) : (tm.min!=null && Math.round(tm.min)<=0) ? T.tfreeze : "";
+  const mmT = (a,b)=>`<span class="wxmm">${T.min} ${r0(a)}° ${T.max} ${r0(b)}°</span>`;
+  const roll = [[main, mmT(w.min,w.max)], next && [next, mmT(tm.min,tm.max)], tip && [tip, ""]].filter(Boolean);   // 칸마다 [문구, 그날 최저·최고]
   const ho = oh===18 ? w.h18 : w.h17;
   const chip = w.rain>=50 ? `<span class="wxc">${WXI.umb}${w.rain}%</span>` : (w.h7!=null && w.h7<=0) ? `<span class="wxc">${WXI.cold}${r0(w.h7)}°</span>` : "";
   // 메인엔 "어제보다 몇 도" 한 줄만. 누르면 일주일 날씨.
   return `<button class="wx wx3d ${dir}" id="wxbox"${w.demo?` title="${T.demo}"`:""}>
-    <div class="wx1"><span class="wxi ${wxTone(w.code)}">${ic}</span><b>${main}</b><span class="wxmm">${T.min} ${r0(w.min)}° ${T.max} ${r0(w.max)}°</span>${w.demo?`<em class="wxe">${S.lang && S.lang!=="ko" ? "demo" : "예시"}</em>`:`<span class="wxgo">›</span>`}</div></button>`;
+    <div class="wx1"><span class="wxi ${wxTone(w.code)}">${ic}</span>${roll.length>1 ? `<div class="wxroll">${roll.map(([x,m],i)=>`<div class="wxr${i?"":" on"}"><b>${x}</b>${m}</div>`).join("")}</div>` : `<b>${main}</b><span class="wxmm">${T.min} ${r0(w.min)}° ${T.max} ${r0(w.max)}°</span>`}${w.demo?`<em class="wxe">${S.lang && S.lang!=="ko" ? "demo" : "예시"}</em>`:`<span class="wxgo">›</span>`}</div></button>`;
 }
 
 let lastFill = null;
@@ -1377,6 +1434,29 @@ function fillWeek(t){
       const prev = {}; ks.forEach(k=>{ prev[k] = S.rec[k]||""; S.rec[k] = t; });
       lastFill = {ym:y+"-"+m, t, prev}; save(); renderLeave(); toast(`평일 ${ks.length}일을 ${t}시로 넣었어요`); });
 }
+/* ===== 4. 할 일 리스트 (오늘 기준 앞 3일 · 뒤 3일, 이 폰에만 저장) ===== */
+function renderTodo(){
+  const T = S.todo = S.todo||{}, t0 = new Date(), tk = todayK(), v = document.getElementById("v-todo");
+  const rows = [-3,-2,-1,0,1,2,3].map(o=>{ const d = mk(t0.getFullYear(), t0.getMonth(), t0.getDate()+o), k = ymd(d), txt = T[k]||"";
+    const L = txt.split("\n").map(x=>x.trim()).filter(Boolean), red = d.getDay()===0 || !!HOL[k], sat = d.getDay()===6;
+    return `<button class="tdr ${k===tk?"on":""} ${k<tk?"past":""}" data-k="${k}">
+      <span class="tdd"><i class="${red?"red":sat?"sat":""}">${k===tk?"오늘":DOW[d.getDay()]}</i><b>${d.getMonth()+1}/${d.getDate()}</b></span>
+      <span class="tdm">${L.length ? L.map(x=>`<span class="tdl">${esc(x)}</span>`).join("") : `<span class="tde">할 일 적기</span>`}</span></button>`; }).join("");
+  v.innerHTML = `<h1 class="h1">할 일 리스트</h1><p class="qsub">날짜를 눌러 할 일을 적어두세요</p><div class="tdlist">${rows}</div>`;
+  v.querySelectorAll(".tdr").forEach(b=>b.onclick=()=>todoEdit(b.dataset.k));
+  // 지난 기록은 60일 지나면 정리 (폰 저장 공간)
+  const old = ymd(mk(t0.getFullYear(), t0.getMonth(), t0.getDate()-60)); let ch = false; Object.keys(T).forEach(k=>{ if(k<old){ delete T[k]; ch = true; } }); if(ch) shKeep();
+}
+function todoEdit(k){
+  const d = new Date(k+"T00:00:00"), sh = document.getElementById("sheet"), T = S.todo = S.todo||{};
+  sh.innerHTML = `<h3>${md(d)} ${DOW[d.getDay()]}요일</h3><p>한 줄에 하나씩 적어주세요</p>
+    <textarea id="tdta" class="tdta" rows="6" placeholder="예) 3번 블록 해체">${esc(T[k]||"")}</textarea>
+    <div class="opts"><button class="opt full" id="tdsv">저장</button></div><button class="close" id="cls">닫기</button>`;
+  const ta = document.getElementById("tdta");
+  document.getElementById("tdsv").onclick = ()=>{ const v = ta.value.replace(/\s+$/,""); if(v.trim()) T[k] = v; else delete T[k]; shKeep(); closeDim(); renderTodo(); };
+  document.getElementById("cls").onclick = closeDim; openDim(); setTimeout(()=>{ try{ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){} }, 250);
+}
+
 function renderLeave(){
   const {y,m} = lm, first = mk(y,m,1), dim = mk(y,m+1,0).getDate(), t = todayK();
   const off = (first.getDay()+6)%7;
@@ -2033,6 +2113,11 @@ const I18N = {
 "오늘 퇴근":["Today","Сегодня","Bugun","අද"],
 "쉬는 날 계획":["Days off","Выходные","Dam olish","නිවාඩු"],
 "내 출근표":["My timesheet","Мой табель","Tabelim","මගේ පැමිණීම"],
+"오늘":["Today","Сегодня","Bugun","අද"],
+"할 일 리스트":["To-do list","Список дел","Vazifalar","කළ යුතු දේ"],
+"날짜를 눌러 할 일을 적어두세요":["Tap a date to write your to-dos","Нажмите на дату, чтобы записать дела","Vazifani yozish uchun sanani bosing","කළ යුතු දේ ලිවීමට දිනය ඔබන්න"],
+"할 일 적기":["Add to-do","Добавить дело","Vazifa qoʻshish","එකතු කරන්න"],
+"한 줄에 하나씩 적어주세요":["One item per line","По одному делу в строке","Har qatorga bittadan","පේළියකට එකක් බැගින්"],
 "오늘 현황":["Today","Сегодня","Bugun","අද"],
 "이번 달":["This month","Этот месяц","Shu oy","මෙම මාසය"],
 "조원 특이사항":["Crew notes","Заметки","Izohlar","සටහන්"],
@@ -3229,13 +3314,13 @@ async function mealPull(){
 
 function go(v){
   view = v; if(v!=="admin"){ syncFromLead(); syncAllOut(); wxLoad(); shPull(); } else shPullAll();
-  ["team","today","leave","sheet","admin"].forEach(x=>document.getElementById("v-"+x).hidden = x!==v);
+  ["team","today","leave","sheet","todo","admin"].forEach(x=>document.getElementById("v-"+x).hidden = x!==v);
   document.body.classList.toggle("wide", v==="admin");
   if(v==="admin"){ document.getElementById("navMe").hidden = true; document.getElementById("navTeam").hidden = true; renderAdmin(); }
   else if(view==="admin" || true){ document.getElementById("navMe").hidden = cat!=="me"; document.getElementById("navTeam").hidden = cat!=="team"; }
   document.querySelectorAll("#navMe button").forEach(b=>b.classList.toggle("on", b.dataset.v===v));
   if(v==="team") renderTeam();
-  if(v==="today") renderToday(); if(v==="leave") renderLeave(); if(v==="sheet") renderSheet();
+  if(v==="today") renderToday(); if(v==="leave") renderLeave(); if(v==="sheet") renderSheet(); if(v==="todo") renderTodo();
   window.scrollTo(0,0);
 }
 document.querySelectorAll("#navMe button").forEach(b=>b.onclick=()=>go(b.dataset.v));
@@ -3310,7 +3395,7 @@ function remStrip(){
   return `<button class="upc" id="upc">다가오는 쉬는 날 · ${L.map(x=>`${remDayLabel(x.w)} <b>${esc(x.n)}</b> ${LBL[x.t]}`).join(", ")} ›</button>`; }
 
 /* ===== 옆으로 밀어서 화면 넘기기 (하단 탭도 그대로) ===== */
-const PAGES = {me:["today","leave","sheet"], team:["today","month","mng"]};
+const PAGES = {me:["today","leave","sheet","todo"], team:["today","month","mng"]};
 function pgList(){ return cat==="team" ? PAGES.team : PAGES.me; }
 function pgIdx(){ return cat==="team" ? PAGES.team.indexOf(tsub) : PAGES.me.indexOf(view); }
 function pgGo(i, dir){
