@@ -1281,7 +1281,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1212-8";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1212-9";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -2117,14 +2117,14 @@ function teamToday2(){
   return `
     ${allBan()}${remStrip()}
     <div class="t2wrap">${box(M.A,M.la)}${box(M.B,M.lb)}</div>
-    ${off.length?`<div class="t2off"><span>쉬는 사람</span>${off.map(p=>`<button class="tnm" data-i="${L.indexOf(p)}">${esc(p.n)}<small>${TST[p.r]||p.r}</small></button>`).join("")}</div>`:""}
+    ${off.length?`<div class="t2off"><span>연차·휴가</span>${off.map(p=>`<button class="tnm" data-i="${L.indexOf(p)}">${esc(p.n)}<small>${TST[p.r]||p.r}</small></button>`).join("")}</div>`:""}
     ${un.length?`<p class="t2un">아직 안 정한 사람 ${un.length}명 · 박스를 눌러 정해주세요</p>`:""}
     <div class="tsend">
       <p>${un.length?`아직 <em>${un.length}명</em>이 정해지지 않았어요.`:"다 정해졌어요. 반장님께 보내면 끝이에요."}</p>
       <button class="tcta" id="img">반장님께 보내기</button>
       <div class="tlinks"><button id="share">단톡방 문구 복사</button>${un.length?'<button id="nudge">재촉 문구 복사</button>':""}</div>
     </div>
-    <p class="subl">박스를 눌러 한쪽 명단만 고르면, 나머지는 다른 쪽으로 들어가요. 쉬는 사람 이름을 누르면 바꿀 수 있어요. ${sb?`조장님 쉬는 날엔 부조장 ${esc(sb.n)}님이 보내요.`:""}</p>`;
+    <p class="subl">박스를 눌러 한쪽 명단만 고르면, 나머지는 다른 쪽으로 들어가요. 연차·휴가인 사람 이름을 누르면 바꿀 수 있어요. ${sb?`조장님 쉬는 날엔 부조장 ${esc(sb.n)}님이 보내요.`:""}</p>`;
 }
 function teamPick(t){
   const M = t2Mode(), L = members().filter(p=>t2Can(M,p)), o = t===M.A ? M.B : M.A, sh = document.getElementById("sheet");
@@ -2360,34 +2360,55 @@ function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,
 const IMGST = {"6":["6시 퇴근","#003087","#fff"],"5":["5시 퇴근","#DCE7FB","#003087"],h:["반차","#EEF0F3","#4E5968"],e:["조퇴","#E8EEF8","#6B7684"],m:["월차","#EEF0F3","#4E5968"],a:["연차","#EEF0F3","#4E5968"],l:["휴무","#EEF0F3","#4E5968"],x:["결근","#FFE9E9","#E5484D"],"":["미체크","#E8EEF8","#4F6FA8"]};
 async function tImg(){
   try{ await document.fonts.ready; }catch(e){}
-  const L = members(), cf = tconf(), d = new Date(), c = tcount(L);
+  /* 반장님께 보낼 이미지: "5시 누구 / 6시 누구"가 한눈에 — 큰 제목 + 이름 덩어리 (주말은 출근 / 쉬어요) */
+  const M = t2Mode(), L = members(), d = new Date();
   const F = '"Pretendard Variable","Pretendard","Apple SD Gothic Neo",sans-serif';
-  const rank = {"5":0,"6":1,h:2,m:2,a:2,e:3,x:3,l:3,"":4};
-  const rows = [...L].sort((a,b)=>(rank[a.r]-rank[b.r]) || ((b.role?1:0)-(a.role?1:0)));
-  const W=1080, P=64, HH=320, RH=104, FH=170, H=HH+30+rows.length*RH+FH;
-  const cv = document.createElement("canvas"); cv.width=W; cv.height=H; const x = cv.getContext("2d");
-  x.fillStyle="#fff"; x.fillRect(0,0,W,H);
-  x.fillStyle="#002554"; x.fillRect(0,0,W,HH); x.fillStyle="#2F5BB7"; x.fillRect(0,HH-10,W,10);
-  x.textBaseline="alphabetic";
-  x.fillStyle="rgba(255,255,255,.75)"; x.font=`500 34px ${F}`; x.fillText(teamFull(), P, 92);
-  x.fillStyle="#fff"; x.font=`500 38px ${F}`; x.fillText(`${d.getFullYear()}년 ${md(d)} ${DOW[d.getDay()]}요일`, P, 152);
-  x.font=`700 76px ${F}`; x.fillText("오늘 퇴근 현황", P, 252);
-  let y = HH+30;
-  rows.forEach((p,i)=>{
-    if(i){ x.fillStyle="#E5E8EB"; x.fillRect(P,y,W-P*2,2); }
-    const cy = y+RH/2;
-    x.textBaseline="middle"; x.fillStyle="#191F28"; x.font=`600 42px ${F}`; x.fillText(p.n, P, cy);
-    if(p.role||p.sub){ const nw = x.measureText(p.n).width; x.fillStyle="#003087"; x.font=`500 28px ${F}`; x.fillText(p.role?"조장":"부조장", P+nw+16, cy+2); }
-    const [lab,bg,fg] = IMGST[p.r]||IMGST[""]; x.font=`700 34px ${F}`;
-    const cw = x.measureText(lab).width+48, ch = 64;
-    x.fillStyle=bg; rr(x,W-P-cw,cy-ch/2,cw,ch,16); x.fill();
-    x.fillStyle=fg; x.textAlign="center"; x.fillText(lab, W-P-cw/2, cy+1); x.textAlign="left";
-    y += RH;
+  const ord = (a,b)=>((b.role==="leader"?1:0)-(a.role==="leader"?1:0));
+  const A = L.filter(p=>t2Can(M,p) && t2Cur(M,p)===M.A).sort(ord), B = L.filter(p=>t2Can(M,p) && t2Cur(M,p)===M.B).sort(ord);
+  const OFF = L.filter(p=>!t2Can(M,p)), UN = L.filter(p=>t2Can(M,p) && !t2Cur(M,p));
+  const secs = [{lab:M.la, arr:A, big:true, pb:"#DCE7FB", pf:"#003087"}, {lab:M.lb, arr:B, big:true, pb:"#003087", pf:"#fff"}];
+  if(OFF.length) secs.push({lab:"연차·휴가", arr:OFF, tag:p=>TST[p.r]||p.r, pb:"#EEF0F3", pf:"#4E5968"});
+  if(UN.length) secs.push({lab:"아직 안 정함", arr:UN, pb:"#FFF4E5", pf:"#B26A00"});
+  const W=1080, P=64, HH=250, cv = document.createElement("canvas"), x = cv.getContext("2d");
+  // 1) 자리 계산 (이름 덩어리 줄바꿈)
+  const lay = []; let y = HH+44;
+  secs.forEach((sc,si)=>{
+    const fs = sc.big ? 50 : 38, ch = sc.big ? 96 : 74, pad = sc.big ? 34 : 26, gap = 14, top = y;
+    y += 92;   // 제목 줄
+    let cx = P; const chips = [];
+    x.font = `700 ${fs}px ${F}`;
+    if(!sc.arr.length){ chips.push({none:true, x:P, y}); y += ch; }
+    sc.arr.forEach(p=>{ x.font = `700 ${fs}px ${F}`; const nw = x.measureText(p.n).width; const tg = p.role==="leader" ? "조장" : sc.tag ? sc.tag(p) : "";
+      x.font = `500 ${Math.round(fs*.56)}px ${F}`; const tw = tg ? x.measureText(tg).width + 14 : 0; const w = nw + tw + pad*2;
+      if(cx + w > W-P && cx > P){ cx = P; y += ch + gap; }
+      chips.push({p, x:cx, y, w, nw, tg}); cx += w + gap; });
+    if(sc.arr.length) y += ch;
+    lay.push({sc, top, chips, fs, ch, pad}); y += 56;
   });
-  x.fillStyle="#F2F4F6"; x.fillRect(0,H-FH+20,W,FH-20);
-  x.textBaseline="alphabetic"; x.fillStyle="#191F28"; x.font=`600 34px ${F}`;
-  x.fillText(`5시 ${c[5]}명   6시 ${c[6]}명   쉬는 사람 ${c.off}명${c.n?`   미체크 ${c.n}명`:""}`, P, H-FH+86);
-  x.fillStyle="#6B7684"; x.font=`500 28px ${F}`; x.fillText(`${hm(Date.now())} 기준   조장 ${(L.find(p=>p.role==="leader")||{}).n||""}`, P, H-FH+134);
+  const FH = 120, H = y + FH;
+  cv.width = W; cv.height = H;
+  // 2) 그리기
+  x.fillStyle="#fff"; x.fillRect(0,0,W,H);
+  x.fillStyle="#002554"; x.fillRect(0,0,W,HH);
+  x.textBaseline="alphabetic"; x.textAlign="left";
+  x.fillStyle="rgba(255,255,255,.72)"; x.font=`500 32px ${F}`; x.fillText(`${teamFull()}  ·  ${md(d)} ${DOW[d.getDay()]}요일`, P, 88);
+  x.fillStyle="#fff"; x.font=`800 74px ${F}`; x.fillText(M.wk ? "오늘 출근" : "오늘 퇴근", P, 190);
+  lay.forEach(({sc, top, chips, fs, ch, pad},i)=>{
+    if(i){ x.fillStyle="#EEF0F3"; x.fillRect(P, top-30, W-P*2, 3); }
+    // 제목: 색 띠 + 인원
+    x.font=`800 ${sc.big?46:36}px ${F}`; const lw = x.measureText(sc.lab).width + 44, lh = sc.big ? 70 : 58;
+    x.fillStyle=sc.pb; rr(x, P, top, lw, lh, 16); x.fill();
+    x.fillStyle=sc.pf; x.textBaseline="middle"; x.fillText(sc.lab, P+22, top+lh/2+2);
+    x.fillStyle="#191F28"; x.font=`700 ${sc.big?44:34}px ${F}`; x.fillText(`${sc.arr.length}명`, P+lw+20, top+lh/2+2);
+    chips.forEach(c=>{
+      if(c.none){ x.fillStyle="#B0B8C1"; x.font=`500 40px ${F}`; x.fillText("없음", P+4, c.y+ch/2); return; }
+      x.fillStyle = sc.big ? "#F2F6FD" : "#F5F6F8"; rr(x, c.x, c.y, c.w, ch, 20); x.fill();
+      x.fillStyle="#191F28"; x.font=`700 ${fs}px ${F}`; x.fillText(c.p.n, c.x+pad, c.y+ch/2+2);
+      if(c.tg){ x.fillStyle = c.p.role==="leader" ? "#2F5BB7" : "#6B7684"; x.font=`500 ${Math.round(fs*.56)}px ${F}`; x.fillText(c.tg, c.x+pad+c.nw+14, c.y+ch/2+4); }
+    });
+  });
+  x.textBaseline="alphabetic"; x.fillStyle="#8B95A1"; x.font=`500 30px ${F}`;
+  x.fillText(`${hm(Date.now())} 기준  ·  조장 ${(L.find(p=>p.role==="leader")||{}).n||S.leader||""}`, P, H-52);
   const url = cv.toDataURL("image/png"), sh = document.getElementById("sheet");
   sh.innerHTML = `<h3>반장님께 보낼 이미지</h3><p>공유하기를 누르고 카카오톡에서 반장님을 고르세요.</p><img src="${url}" alt="오늘 퇴근 현황" style="width:100%;border-radius:12px;border:1px solid var(--line);margin-bottom:12px"><button class="big-btn" id="shImg">이미지 공유하기</button><p style="margin:10px 0 0;font-size:12px">공유 창이 안 뜨면 이미지를 길게 눌러 저장한 뒤 카톡에서 보내주세요.</p><button class="close" id="cls">닫기</button>`;
   document.getElementById("cls").onclick = closeDim;
@@ -2492,6 +2513,7 @@ const I18N = {
 "아무 때나":["Anytime","Любое время","Istalgan vaqt","ඕනෑම වේලාවක"],"아침":["Morning","Утро","Ertalab","උදේ"],"자기 전":["Before bed","Перед сном","Uxlashdan oldin","නින්දට පෙර"],
 "추가하기":["Add","Добавить","Qoʻshish","එකතු කරන්න"],"지금 매일 할 일":["Current daily habits","Текущие привычки","Hozirgi odatlar","දැනට ඇති"],"빼기":["Remove","Убрать","Olib tashlash","ඉවත් කරන්න"],
 "한 번 더 누르면 빠져요":["Tap again to remove","Нажмите ещё раз","Yana bosing","නැවත ඔබන්න"],
+"연차·휴가":["Leave","Отпуск","Taʼtil","නිවාඩු"],"오늘 출근":["Working today","Сегодня на работе","Bugun ishda","අද වැඩ"],"아직 안 정함":["Not decided","Не решено","Hal qilinmagan","තීරණය නැත"],
 "할 일 리스트":["To-do list","Список дел","Vazifalar","කළ යුතු දේ"],
 "날짜를 눌러 할 일을 적어두세요":["Tap a date to write your to-dos","Нажмите на дату, чтобы записать дела","Vazifani yozish uchun sanani bosing","කළ යුතු දේ ලිවීමට දිනය ඔබන්න"],
 "할 일 적기":["Add to-do","Добавить дело","Vazifa qoʻshish","එකතු කරන්න"],
