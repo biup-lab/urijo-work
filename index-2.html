@@ -1048,6 +1048,13 @@ body.wide{padding-bottom:0}
 .tstr b{text-align:right;font-weight:600;color:#4E5968}
 .tlab{font-size:13px;color:var(--sub);margin:0 0 8px}
 .tlab span{color:var(--discovery);margin-left:6px}
+.tmm{display:block;width:100%;border:0;background:none;font:inherit;text-align:left;color:#4E5968;font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;padding:6px 0 6px 12px;border-left:3px solid #E1E6ED;border-radius:0}
+.tmm.none{border-left-color:transparent;color:#C5CCD5;padding:8px 0;min-height:44px}
+.tmk{width:14px;height:3px;border-radius:2px;background:#F0B95A;display:block;margin-top:1px}
+.tmbox{display:block;width:100%;border:0;background:#FFF9EC;border-radius:14px;padding:12px 14px;margin:0 0 14px;font:inherit;font-size:15px;line-height:1.55;text-align:left;color:var(--text);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.tmbox small{display:block;font-size:11.5px;color:#B58A2E;margin-bottom:3px}
+.tmbox.none{background:#F5F6F8;color:#8B95A1}
+.tmbox.none small{color:#8B95A1}
 .tdyh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .tdyh h3{margin:0}
 .tdfrom{font-size:13px;font-weight:500;color:var(--discovery);margin-left:6px}
@@ -1132,6 +1139,7 @@ body.tdbg .foot,body.tdbg footer{background:none}
 .t2q button{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;color:var(--sub)}
 .tmleg2{display:flex;justify-content:center;gap:16px;font-size:12px;color:var(--sub);margin:10px 0 0;border-top:1px solid var(--line);padding-top:10px}
 .tmleg2 span{display:flex;align-items:center;gap:6px}
+.tmleg2 i.mk{width:14px;height:3px;border-radius:2px;border:0;background:#F0B95A}
 .tdy{margin:4px 0 16px}
 .tdyr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
 .tdyr .tdx{border:0;background:none;font:inherit;font-size:13px;color:var(--sub);padding:6px 4px;flex:none}
@@ -1312,7 +1320,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1212-17";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1212-18";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -1669,6 +1677,19 @@ function ckHTML(x,k){
   const h = x.h, r = h.rep||{}, sub = [h.t&&h.t!=="아무 때나"?h.t:"", r.type==="perweek" ? `이번 주 ${weekDone(h,k)}/${r.n}` : "", h.kind==="g"&&h.to&&h.to!==itFrom(h) ? `~${+h.to.slice(5,7)}/${+h.to.slice(8)}` : ""].filter(Boolean).join(" · ");
   return `<button class="ck ${h.kind==="g"?"goal":""} ${x.done?"on":""}" data-id="${x.id}" data-k="${k}" ${x.lock?"disabled":""}><span class="ckb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="ckn">${esc(h.n)}</span>${sub?`<small>${sub}</small>`:""}</button>`;
 }
+/* 그날 메모 (이 폰에만 저장) */
+function memoHTML(k, blank){ const t = (S.tmemo||{})[k];
+  return t ? `<button class="tmm" data-memo="${k}">${esc(t)}</button>` : blank ? `<button class="tmm none" data-memo="${k}">메모</button>` : ""; }
+function memoEdit(k, back){
+  const d = new Date(k+"T00:00:00"), sh = document.getElementById("sheet"), M = S.tmemo = S.tmemo||{};
+  sh.innerHTML = `<h3>${md(d)} ${DOW[d.getDay()]}요일 메모</h3>
+    <textarea id="tdta" class="tdta" rows="5" placeholder="예) 3번 블록 해체, 공구 반납">${esc(M[k]||"")}</textarea>
+    <div class="opts"><button class="opt full" id="tdsv">저장</button></div><button class="close" id="cls">닫기</button>`;
+  const ta = document.getElementById("tdta"), done = ()=>{ if(back) setTimeout(()=>todoDay(k), 60); };
+  document.getElementById("tdsv").onclick = ()=>{ const v = ta.value.replace(/\s+$/,""); if(v.trim()) M[k] = v; else delete M[k]; shKeep(); closeDim(); renderTodo(); done(); };
+  document.getElementById("cls").onclick = ()=>{ closeDim(); done(); };
+  openDim(); setTimeout(()=>{ try{ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){} }, 250);
+}
 function ckToggle(id,k){
   if(k>todayK()) return; const H = S.hlog = S.hlog||{}, d = H[k] = H[k]||{};
   if(d[id]) delete d[id]; else { d[id] = Date.now(); try{ navigator.vibrate && navigator.vibrate(12); }catch(e){} }
@@ -1700,13 +1721,13 @@ function renderTodo(){
   const v = document.getElementById("v-todo"), t0 = new Date(), tk = todayK();
   if(TD.y==null){ TD.y = t0.getFullYear(); TD.m = t0.getMonth(); }
   { const old = ymd(mk(t0.getFullYear()-1, t0.getMonth(), t0.getDate())), H = S.hlog||{}; Object.keys(H).forEach(k=>{ if(k<old) delete H[k]; });
-    S.habits = (S.habits||[]).filter(h=>!(h.to && h.to<old)); }
+    S.habits = (S.habits||[]).filter(h=>!(h.to && h.to<old)); const M = S.tmemo||{}; Object.keys(M).forEach(k=>{ if(k<old) delete M[k]; }); }
   let body = "";
   if(TD.mode==="week"){
     const rows = [-3,-2,-1,0,1,2,3].map(o=>{ const d = mk(t0.getFullYear(), t0.getMonth(), t0.getDate()+o+TD.off*7), k = ymd(d), it = dayItems(k), red = d.getDay()===0 || !!HOL[k], sat = d.getDay()===6;
       return `<div class="tdr ${k===tk?"on":""} ${k<tk?"past":""}">
         <button class="tdd" data-day="${k}"><i class="${red?"red":sat?"sat":""}">${k===tk?"오늘":DOW[d.getDay()]}</i><b>${d.getMonth()+1}/${d.getDate()}</b></button>
-        <div class="tdm">${it.length ? it.map(x=>ckHTML(x,k)).join("") : `<span class="tde">-</span>`}</div></div>`; }).join("");
+        <div class="tdm">${it.map(x=>ckHTML(x,k)).join("")}${memoHTML(k, !it.length)}</div></div>`; }).join("");
     const s = mk(t0.getFullYear(), t0.getMonth(), t0.getDate()-3+TD.off*7), e = mk(t0.getFullYear(), t0.getMonth(), t0.getDate()+3+TD.off*7);
     body = `<div class="tnav"><button data-wk="-1" aria-label="이전 주">‹</button><span>${s.getMonth()+1}/${s.getDate()} – ${e.getMonth()+1}/${e.getDate()}</span><button data-wk="1" aria-label="다음 주">›</button>${TD.off?`<button class="tnow" data-wk="0">오늘</button>`:""}</div>
       <div class="tdlist">${rows}</div>`;
@@ -1718,11 +1739,11 @@ function renderTodo(){
       const it = all.filter(x=>(x.h.rep||{}).type!=="perweek" || x.done), fut = k>tk;
       const dots = it.slice(0,6).map(x=>`<i class="${x.h.kind==="g"?"g":"h"} ${fut?"fut":x.done?"on":""}"></i>`).join("") + (it.length>6?`<em>+${it.length-6}</em>`:"");
       const full = !fut && it.length && it.every(x=>x.done);
-      cells += `<button class="tmc2 ${k===tk?"on":""} ${full?"full":""} ${dw===6?"sat":(dw===0||HOL[k])?"red":""}" data-day="${k}"><b>${i}</b><span class="tdots">${dots}</span></button>`; }
+      cells += `<button class="tmc2 ${k===tk?"on":""} ${full?"full":""} ${dw===6?"sat":(dw===0||HOL[k])?"red":""}" data-day="${k}"><b>${i}</b><span class="tdots">${dots}</span>${(S.tmemo||{})[k]?'<span class="tmk"></span>':""}</button>`; }
     cells += "<span class=\"tmx\"></span>".repeat(wks*7-lead-days);
     body = `<div class="tnav"><button data-mo="-1" aria-label="이전 달">‹</button><span>${y}년 ${m+1}월</span><button data-mo="1" aria-label="다음 달">›</button></div>
       <div class="tmg2" id="tmg2" style="--wk:${wks}">${cells}</div>
-      <p class="tmleg2"><span><i class="h on"></i>습관</span><span><i class="g on"></i>목표</span><span><i class="h"></i>안 함</span></p>`;
+      <p class="tmleg2"><span><i class="h on"></i>습관</span><span><i class="g on"></i>목표</span><span><i class="h"></i>안 함</span><span><i class="mk"></i>메모</span></p>`;
   }
   v.innerHTML = `<div class="tdtop"><h1 class="h1">할 일 리스트</h1></div>
     <div class="tseg"><button class="${TD.mode==="week"?"on":""}" data-mode="week">이번 주</button><button class="${TD.mode==="month"?"on":""}" data-mode="month">한 달</button></div>
@@ -1732,6 +1753,7 @@ function renderTodo(){
   v.querySelectorAll("[data-mo]").forEach(b=>b.onclick=()=>{ const d = mk(TD.y, TD.m + +b.dataset.mo, 1); TD.y = d.getFullYear(); TD.m = d.getMonth(); renderTodo(); });
   v.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{ ckToggle(b.dataset.id, b.dataset.k); renderTodo(); });
   v.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>todoDay(b.dataset.day));
+  v.querySelectorAll("[data-memo]").forEach(b=>b.onclick=()=>memoEdit(b.dataset.memo));
   tmFit();
 }
 function tmFit(){   // 한 달 달력이 화면 한가득 (아래로 내리면 이번 달 기록)
@@ -1745,10 +1767,12 @@ function todoDay(k){
   const d = new Date(k+"T00:00:00"), sh = document.getElementById("sheet");
   const draw = ()=>{ const it = dayItems(k);
     sh.innerHTML = `<div class="tdyh"><h3>${md(d)} ${DOW[d.getDay()]}요일</h3><button class="tadd" id="tadd">+ 추가</button></div>${k>todayK()&&it.length?`<p>그날이 되면 체크할 수 있어요</p>`:""}
-      <div class="tdy">${it.map(x=>`<div class="tdyr">${ckHTML(x,k)}</div>`).join("") || `<p class="tdy0">이날은 체크할 게 없어요</p>`}</div>
+      <div class="tdy">${it.map(x=>`<div class="tdyr">${ckHTML(x,k)}</div>`).join("")}</div>
+      <button class="tmbox ${(S.tmemo||{})[k]?"":"none"}" id="tmbox"><small>메모</small>${(S.tmemo||{})[k] ? esc((S.tmemo||{})[k]) : "눌러서 메모 적기"}</button>
       <button class="close" id="cls">닫기</button>`;
     sh.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{ ckToggle(b.dataset.id, k); draw(); renderTodo(); });
     document.getElementById("tadd").onclick = ()=>{ closeDim(); setTimeout(()=>todoAdd(k), 60); };
+    document.getElementById("tmbox").onclick = ()=>{ closeDim(); setTimeout(()=>memoEdit(k, true), 60); };
     document.getElementById("cls").onclick = closeDim; };
   draw(); openDim();
 }
@@ -2572,6 +2596,7 @@ const I18N = {
 "기록":["Record","Табель","Tabel","වාර්තාව"],"할일":["To-do","Дела","Vazifa","වැඩ"],
 "우리조":["Team","Бригада","Jamoa","කණ්ඩායම"],"날짜를 눌러 대신 넣어주세요":["Tap a date to set it for them","Нажмите дату, чтобы отметить","Sanani bosib belgilang","දිනය ඔබා ඇතුළත් කරන්න"],"이날 출근하나요?":["Working this day?","Работает в этот день?","Shu kuni ishlaydimi?","මේ දින වැඩද?"],
 "날짜를 눌러 습관이나 목표를 넣어보세요":["Tap a date to add a habit or goal","Нажмите дату, чтобы добавить","Qoʻshish uchun sanani bosing","එකතු කිරීමට දිනය ඔබන්න"],
+"메모":["Memo","Заметка","Eslatma","සටහන"],"눌러서 메모 적기":["Tap to write a memo","Нажмите, чтобы записать","Yozish uchun bosing","ලිවීමට ඔබන්න"],
 "할 일 리스트":["To-do list","Список дел","Vazifalar","කළ යුතු දේ"],
 "날짜를 눌러 할 일을 적어두세요":["Tap a date to write your to-dos","Нажмите на дату, чтобы записать дела","Vazifani yozish uchun sanani bosing","කළ යුතු දේ ලිවීමට දිනය ඔබන්න"],
 "할 일 적기":["Add to-do","Добавить дело","Vazifa qoʻshish","එකතු කරන්න"],
