@@ -963,6 +963,11 @@ body.wide{padding-bottom:0}
 .wx3d .wx1 b{white-space:nowrap;flex:none}
 .wx3d .wxmm{margin-left:auto}
 .wx3d .wxgo{margin-left:4px;flex:none}
+.wxroll{display:inline-grid;overflow:hidden}
+.wxr{grid-area:1/1;transform:translateY(100%);opacity:0;transition:transform .6s cubic-bezier(.22,.8,.3,1),opacity .6s ease}
+.wxr.on{transform:translateY(0);opacity:1}
+.wxr.out{transform:translateY(-100%);opacity:0}
+@media (prefers-reduced-motion:reduce){ .wxr{transition:opacity .4s ease} .wxr,.wxr.out{transform:none} }
 @media (max-width:380px){.wx.wx3d{padding:13px 12px}.wx3d .wx1{gap:6px}.wx3d .wxi,.wx3d .wxi svg{width:21px;height:21px}}
 .wxgo{margin-left:auto;color:#8FA3C4;font-size:20px;line-height:1}
 .wkbox{background:linear-gradient(180deg,#5B8FD9 0%,#3D6FC2 100%);border-radius:20px;padding:6px 18px;color:#fff;box-shadow:0 8px 20px rgba(30,70,150,.25)}
@@ -1081,7 +1086,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1210-1";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1211-1";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -1276,19 +1281,24 @@ const WX = {lat:35.505, lon:129.42, place:{ko:"울산",en:"Ulsan",ru:"Ульса
 const WXK = "teamwork2-wx";
 let wxData = null, wxErr = false, wxBusy = false;
 const WXT = {
-  ko:{min:"최저",max:"최고",in:"출근",out:"퇴근",same:"어제랑 비슷해요",warm:d=>`어제보다 ${d}° 따뜻해요`,cold:d=>`어제보다 ${d}° 추워요`,
+  ko:{tsame:"내일은 오늘이랑 비슷해요",twarm:d=>`내일은 오늘보다 ${d}° 따뜻해요`,tcold:d=>`내일은 오늘보다 ${d}° 추워요`,
+      min:"최저",max:"최고",in:"출근",out:"퇴근",same:"어제랑 비슷해요",warm:d=>`어제보다 ${d}° 따뜻해요`,cold:d=>`어제보다 ${d}° 추워요`,
       morn:"출근길",freeze:"아침 영하예요 · 장갑·넥워머 챙기세요",rain:p=>`일하는 시간 비 확률 ${p}% · 우비 챙기세요`,hot:"더운 날이에요 · 물 자주 드세요",
       h:h=>`${h>12?h-12:h}시`,demo:"미리보기 예시 · 실제 주소에선 매일 자동으로 바뀌어요",load:"오늘 날씨 불러오는 중…"},
-  en:{min:"Low",max:"High",in:"Start",out:"Finish",same:"About the same as yesterday",warm:d=>`${d}° warmer than yesterday`,cold:d=>`${d}° colder than yesterday`,
+  en:{tsame:"Tomorrow about the same as today",twarm:d=>`Tomorrow ${d}° warmer than today`,tcold:d=>`Tomorrow ${d}° colder than today`,
+      min:"Low",max:"High",in:"Start",out:"Finish",same:"About the same as yesterday",warm:d=>`${d}° warmer than yesterday`,cold:d=>`${d}° colder than yesterday`,
       morn:"Morning",freeze:"Below zero this morning · bring gloves",rain:p=>`Rain chance ${p}% during work · bring a raincoat`,hot:"Hot day · drink water often",
       h:h=>`${h>12?h-12:h}${h<12?"am":"pm"}`,demo:"Preview sample · updates daily on the real site",load:"Loading weather…"},
-  ru:{min:"Мин",max:"Макс",in:"Начало",out:"Конец",same:"Почти как вчера",warm:d=>`На ${d}° теплее, чем вчера`,cold:d=>`На ${d}° холоднее, чем вчера`,
+  ru:{tsame:"Завтра почти как сегодня",twarm:d=>`Завтра на ${d}° теплее, чем сегодня`,tcold:d=>`Завтра на ${d}° холоднее, чем сегодня`,
+      min:"Мин",max:"Макс",in:"Начало",out:"Конец",same:"Почти как вчера",warm:d=>`На ${d}° теплее, чем вчера`,cold:d=>`На ${d}° холоднее, чем вчера`,
       morn:"Утро",freeze:"Утром мороз · возьмите перчатки",rain:p=>`Вероятность дождя ${p}% в рабочее время · возьмите дождевик`,hot:"Жарко · пейте больше воды",
       h:h=>`${h}:00`,demo:"Пример · на настоящем сайте обновляется каждый день",load:"Загрузка погоды…"},
-  uz:{min:"Eng past",max:"Eng yuqori",in:"Ish boshi",out:"Ish oxiri",same:"Kechagiga oʻxshash",warm:d=>`Kechagidan ${d}° iliqroq`,cold:d=>`Kechagidan ${d}° sovuqroq`,
+  uz:{tsame:"Ertaga bugungiga oʻxshash",twarm:d=>`Ertaga bugungidan ${d}° iliqroq`,tcold:d=>`Ertaga bugungidan ${d}° sovuqroq`,
+      min:"Eng past",max:"Eng yuqori",in:"Ish boshi",out:"Ish oxiri",same:"Kechagiga oʻxshash",warm:d=>`Kechagidan ${d}° iliqroq`,cold:d=>`Kechagidan ${d}° sovuqroq`,
       morn:"Ertalab",freeze:"Ertalab sovuq · qoʻlqop oling",rain:p=>`Ish vaqtida yomgʻir ehtimoli ${p}% · yomgʻirpoʻsh oling`,hot:"Issiq kun · koʻp suv iching",
       h:h=>`${h}:00`,demo:"Namuna · haqiqiy saytda har kuni yangilanadi",load:"Ob-havo yuklanmoqda…"},
-  si:{min:"අවම",max:"උපරිම",in:"වැඩ ආරම්භය",out:"වැඩ අවසානය",same:"ඊයේට සමානයි",warm:d=>`ඊයේට වඩා ${d}° උණුසුම්`,cold:d=>`ඊයේට වඩා ${d}° සීතල`,
+  si:{tsame:"හෙට අදට සමානයි",twarm:d=>`හෙට අදට වඩා ${d}° උණුසුම්`,tcold:d=>`හෙට අදට වඩා ${d}° සීතල`,
+      min:"අවම",max:"උපරිම",in:"වැඩ ආරම්භය",out:"වැඩ අවසානය",same:"ඊයේට සමානයි",warm:d=>`ඊයේට වඩා ${d}° උණුසුම්`,cold:d=>`ඊයේට වඩා ${d}° සීතල`,
       morn:"උදෑසන",freeze:"උදේ ශීතලයි · අත්වැසුම් ගන්න",rain:p=>`වැඩ කාලයේ වැසි ඉඩ ${p}% · වැසි කබාය ගන්න`,hot:"උණුසුම් දවසක් · නිතර වතුර බොන්න",
       h:h=>`${h}:00`,demo:"උදාහරණය · සැබෑ අඩවියේ දිනපතා යාවත්කාලීන වේ",load:"කාලගුණය පූරණය වෙමින්…"}
 };
@@ -1341,6 +1351,11 @@ function wxFit(){ const el = document.getElementById("wxbox"); if(!el) return; c
   let f = parseFloat(getComputedStyle(b).fontSize), g = mm ? parseFloat(getComputedStyle(mm).fontSize) : 0;
   for(let i=0; i<12 && row.scrollWidth > row.clientWidth + 1 && f > 12; i++){ f -= .5; b.style.fontSize = f+"px"; if(mm && g > 10){ g -= .4; mm.style.fontSize = g+"px"; } } }
 window.addEventListener("resize", ()=>wxFit());
+/* 메인 날씨 한 줄: 3초마다 "어제보다 ~" ↔ "내일은 오늘보다 ~" 가 위로 넘어가요 */
+setInterval(()=>{ const el = document.getElementById("wxbox"), r = el && el.querySelector(".wxroll"); if(!r || document.hidden) return;
+  const L = [...r.querySelectorAll(".wxr")], i = L.findIndex(x=>x.classList.contains("on")), cur = L[i<0?0:i], nx = L[((i<0?0:i)+1) % L.length];
+  cur.classList.remove("on"); cur.classList.add("out");
+  nx.classList.remove("out"); nx.style.transition = "none"; void nx.offsetWidth; nx.style.transition = ""; nx.classList.add("on"); }, 3000);   // 다음 문구는 항상 밑에서 올라오게
 const wxTone = c => c==null ? "" : c<=1 ? "sun" : c<=3 ? "cloud" : c>=51 ? "rain" : "cloud";
 /* 일주일 날씨 (누르면) */
 function wxWeek(){
@@ -1360,11 +1375,15 @@ function wxHTML(){
   const avg = (a,b)=> a==null||b==null ? null : (a+b)/2, t = avg(w.min,w.max), y = avg(w.ymin,w.ymax);
   let main = T.load, dir = "";
   if(t!=null && y!=null){ const v = Math.round(t-y); main = Math.abs(v)<1 ? T.same : v>0 ? T.warm(v) : T.cold(-v); dir = v>=1 ? "up" : v<=-1 ? "down" : ""; }
+  // 내일 날씨: 오늘과 비교 (일주일 날씨에서 내일 줄)
+  const td0 = new Date(todayK()+"T00:00:00"), tmk = ymd(mk(td0.getFullYear(), td0.getMonth(), td0.getDate()+1)), tm = (w.week||[]).find(x=>x.d===tmk);
+  const tt = tm ? avg(tm.min, tm.max) : null; let next = "";
+  if(t!=null && tt!=null){ const v = Math.round(tt-t); next = Math.abs(v)<1 ? T.tsame : v>0 ? T.twarm(v) : T.tcold(-v); }
   const ho = oh===18 ? w.h18 : w.h17;
   const chip = w.rain>=50 ? `<span class="wxc">${WXI.umb}${w.rain}%</span>` : (w.h7!=null && w.h7<=0) ? `<span class="wxc">${WXI.cold}${r0(w.h7)}°</span>` : "";
   // 메인엔 "어제보다 몇 도" 한 줄만. 누르면 일주일 날씨.
   return `<button class="wx wx3d ${dir}" id="wxbox"${w.demo?` title="${T.demo}"`:""}>
-    <div class="wx1"><span class="wxi ${wxTone(w.code)}">${ic}</span><b>${main}</b><span class="wxmm">${T.min} ${r0(w.min)}° ${T.max} ${r0(w.max)}°</span>${w.demo?`<em class="wxe">${S.lang && S.lang!=="ko" ? "demo" : "예시"}</em>`:`<span class="wxgo">›</span>`}</div></button>`;
+    <div class="wx1"><span class="wxi ${wxTone(w.code)}">${ic}</span>${next ? `<b class="wxroll"><span class="wxr on">${main}</span><span class="wxr">${next}</span></b>` : `<b>${main}</b>`}<span class="wxmm">${T.min} ${r0(w.min)}° ${T.max} ${r0(w.max)}°</span>${w.demo?`<em class="wxe">${S.lang && S.lang!=="ko" ? "demo" : "예시"}</em>`:`<span class="wxgo">›</span>`}</div></button>`;
 }
 
 let lastFill = null;
