@@ -995,6 +995,65 @@ body.wide{padding-bottom:0}
 .hbrow small{color:var(--sub);font-size:12px;margin-left:4px}
 .hbrow button{border:0;background:none;font:inherit;font-size:13.5px;color:var(--sub);padding:6px 4px}
 .hbrow button.sure{color:#E5676B;font-weight:600}
+/* 할 일 리스트 2 — 습관·목표 체크 */
+.tdtop{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 12px}
+.tdtop .h1{margin:0}
+.tadd{border:0;border-radius:14px;background:var(--discovery);color:#fff;font:inherit;font-size:15px;font-weight:700;padding:11px 18px;box-shadow:0 4px 0 #001A4D,0 8px 16px -8px rgba(0,48,135,.6);transform:translateY(0);transition:transform .08s,box-shadow .08s}
+.tadd:active{transform:translateY(3px);box-shadow:0 1px 0 #001A4D,0 4px 10px -6px rgba(0,48,135,.5)}
+.tseg{display:grid;grid-template-columns:1fr 1fr;background:#E9EDF2;border-radius:14px;padding:4px;margin:0 0 14px}
+.tseg button{border:0;background:none;border-radius:11px;padding:10px 6px;font:inherit;font-size:14.5px;font-weight:600;color:var(--sub)}
+.tseg button.on{background:var(--card);color:var(--text);box-shadow:0 2px 8px -4px rgba(0,0,0,.25)}
+.tseg2 button{display:flex;flex-direction:column;gap:2px;padding:12px 6px}
+.tseg2 small{font-size:11.5px;font-weight:400;color:var(--sub)}
+.tnav{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 10px;font-size:14.5px;font-weight:600;color:#4E5968}
+.tnav button{border:0;background:none;font:inherit;font-size:22px;color:#8B95A1;padding:2px 12px}
+.tnav .tnow{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--sub)}
+#v-todo .tdr{display:flex;align-items:flex-start;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}
+#v-todo .tdr:last-child{border-bottom:0}
+#v-todo .tdd{border:0;background:none;font:inherit;color:var(--text);padding:6px 0 0}
+#v-todo .tdm{gap:7px;padding-top:0}
+#v-todo .tdr.past{opacity:1} #v-todo .tdr.past .tdd{opacity:.5}
+.ck{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;color:var(--text);text-align:left;padding:4px 0;min-height:36px}
+.ckb{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid #C5CCD5;display:flex;align-items:center;justify-content:center;color:transparent;background:var(--card);transition:background .15s,border-color .15s}
+.ckb svg{width:16px;height:16px}
+.ck.goal .ckb{border-radius:50%}
+.ckn{font-size:15.5px;line-height:1.35;word-break:keep-all;min-width:0}
+.ck small{font-size:11.5px;color:var(--sub);flex:none}
+.ck.on .ckb{background:var(--discovery);border-color:var(--discovery);color:#fff}
+.ck.on .ckn{color:#8B95A1;text-decoration:line-through;text-decoration-color:#C5CCD5}
+.ck:disabled{opacity:.4}
+.tde{border:0;background:none;font:inherit;font-size:13.5px;color:#B0B8C1;padding:6px 0;text-align:left}
+.tdm .ck+.tde{padding-top:2px}
+.tmg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;background:var(--card);border-radius:22px;padding:14px 10px;box-shadow:0 6px 20px -12px rgba(0,37,84,.18)}
+.tmw{text-align:center;font-size:12px;color:var(--sub);padding-bottom:4px}
+.tmw.sat,.tmc.sat b{color:#5B7FC4} .tmw.red,.tmc.red b{color:#E5676B}
+.tmc{aspect-ratio:1/1.1;border:0;border-radius:12px;background:#F5F7FA;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--text);padding:0}
+.tmc b{font-size:15px;font-weight:600} .tmc small{font-size:10px;color:var(--sub)}
+.tmc.l0{background:#F2F4F6} .tmc.l1{background:#E3EBFA} .tmc.l2{background:#C9D8F5} .tmc.l3{background:#8FAAE0}
+.tmc.l4{background:var(--discovery)} .tmc.l4 b,.tmc.l4 small{color:#fff!important}
+.tmc.l3 b,.tmc.l3 small{color:#fff!important}
+.tmc.on{outline:2.5px solid var(--discovery);outline-offset:1px}
+.tmleg{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:11.5px;color:var(--sub);margin:8px 4px 0}
+.tmleg i{width:12px;height:12px;border-radius:4px;display:inline-block;margin-left:6px}
+.tmleg i.l1{background:#E3EBFA} .tmleg i.l3{background:#8FAAE0} .tmleg i.l4{background:var(--discovery)}
+.tst{margin:22px 0 10px;background:var(--card);border-radius:22px;padding:18px 18px 16px;box-shadow:0 6px 20px -12px rgba(0,37,84,.18)}
+.tsth{margin:0 0 12px;font-size:13.5px;color:var(--sub)}
+.tstg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tstg>div{display:flex;flex-direction:column;gap:2px}
+.tstg span{font-size:13px;color:#4E5968} .tstg b{font-size:28px;font-weight:800;color:var(--discovery);letter-spacing:-.02em} .tstg small{font-size:11.5px;color:var(--sub)}
+.tstl{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:9px}
+.tstr{display:grid;grid-template-columns:84px 1fr 38px;align-items:center;gap:8px;font-size:13px}
+.tstr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tstr i{height:8px;border-radius:99px;background:#EEF1F5;overflow:hidden} .tstr em{display:block;height:100%;background:#8FAAE0;border-radius:99px}
+.tstr b{text-align:right;font-weight:600;color:#4E5968}
+.tlab{font-size:13px;color:var(--sub);margin:0 0 8px}
+.tdy{margin:4px 0 16px}
+.tdyr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+.tdyr .tdx{border:0;background:none;font:inherit;font-size:13px;color:var(--sub);padding:6px 4px;flex:none}
+.tdyr .tdx.sure{color:#E5676B;font-weight:600}
+.tdy0{color:var(--sub);font-size:14px}
+.tdin{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.tdin .hbin{margin:0;flex:1}
 .tcard .pick.wk:last-child{margin-bottom:auto}
 /* 이번 주 요일 띠: 동그라미 안에 요일, 밑에 날짜 — 오늘만 색이 채워져요 */
 .tcard .wstrip{display:flex;justify-content:space-between;gap:4px;margin:auto 0;padding:18px 2px}
@@ -1167,7 +1226,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1212-2";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1212-3";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -1491,74 +1550,129 @@ function fillWeek(t){
       const prev = {}; ks.forEach(k=>{ prev[k] = S.rec[k]||""; S.rec[k] = t; });
       lastFill = {ym:y+"-"+m, t, prev}; save(); renderLeave(); toast(`평일 ${ks.length}일을 ${t}시로 넣었어요`); });
 }
-/* ===== 4. 할 일 리스트 (오늘 기준 앞 3일 · 뒤 3일, 이 폰에만 저장) ===== */
-function renderTodo(){
-  const T = S.todo = S.todo||{}, t0 = new Date(), tk = todayK(), v = document.getElementById("v-todo");
-  const rows = [-3,-2,-1,0,1,2,3].map(o=>{ const d = mk(t0.getFullYear(), t0.getMonth(), t0.getDate()+o), k = ymd(d), txt = T[k]||"";
-    const L = txt.split("\n").map(x=>x.trim()).filter(Boolean), red = d.getDay()===0 || !!HOL[k], sat = d.getDay()===6;
-    return `<button class="tdr ${k===tk?"on":""} ${k<tk?"past":""}" data-k="${k}">
-      <span class="tdd"><i class="${red?"red":sat?"sat":""}">${k===tk?"오늘":DOW[d.getDay()]}</i><b>${d.getMonth()+1}/${d.getDate()}</b></span>
-      <span class="tdm">${L.length ? L.map(x=>`<span class="tdl">${esc(x)}</span>`).join("") : `<span class="tde">할 일 적기</span>`}${habDay(k)}</span></button>`; }).join("");
-  v.innerHTML = `<h1 class="h1">할 일 리스트</h1>${habHTML()}<p class="qsub">날짜를 눌러 할 일을 적어두세요</p><div class="tdlist">${rows}</div>`;
-  v.querySelectorAll(".tdr").forEach(b=>b.onclick=()=>todoEdit(b.dataset.k));
-  v.querySelectorAll(".hb").forEach(b=>b.onclick=()=>habToggle(b.dataset.id));
-  v.querySelectorAll(".hbadd,.hbempty").forEach(b=>b.onclick=habSet);
-  { const H = S.hlog = S.hlog||{}, o2 = ymd(mk(t0.getFullYear(), t0.getMonth(), t0.getDate()-60)); Object.keys(H).forEach(k=>{ if(k<o2) delete H[k]; }); }
-  // 지난 기록은 60일 지나면 정리 (폰 저장 공간)
-  const old = ymd(mk(t0.getFullYear(), t0.getMonth(), t0.getDate()-60)); let ch = false; Object.keys(T).forEach(k=>{ if(k<old){ delete T[k]; ch = true; } }); if(ch) shKeep();
-}
-/* ----- 매일 할 일 (약·혈압 체크처럼 매일 하는 것) — 오늘 한 것만 누르면 체크, 자정 지나면 새로 ----- */
+/* ===== 4. 할 일 리스트 — 습관(매일)·목표(그날 하나) 체크, 주간 보기 / 한 달 보기, 이번 달 이행률 (이 폰에만 저장) ===== */
 const HAB_PRE = ["약 먹기","혈압 체크","혈당 체크","물 마시기","스트레칭","안약 넣기"];
 const HAB_T = ["아무 때나","아침","점심","저녁","자기 전"];
-function habHTML(){
-  const L = S.habits||[], done = (S.hlog||{})[todayK()]||{};
-  if(!L.length) return `<button class="hbempty"><b>+ 매일 할 일 넣기</b><span>약 먹기, 혈압 체크처럼 매일 하는 것</span></button>`;
-  const n = L.filter(h=>done[h.id]).length;
-  return `<div class="hbx"><div class="hbh"><b>매일 할 일</b><span class="hbn">${n}/${L.length}</span><button class="hbadd">설정</button></div>
-    <div class="hbg">${L.map(h=>`<button class="hb ${done[h.id]?"on":""}" data-id="${h.id}"><span class="hbc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="hbt"><b>${esc(h.n)}</b>${h.t&&h.t!=="아무 때나"?`<small>${h.t}</small>`:""}</span></button>`).join("")}</div></div>`;
+const TD = {mode:"week", off:0, y:null, m:null};
+const habBorn = h => parseInt(String(h.id).slice(1),36) || 0;          // 습관을 만든 시각 (id에 들어 있음)
+const habOn = (h,k) => habBorn(h) <= new Date(k+"T23:59:59").getTime(); // 그날 이미 있던 습관인지
+function todoMigrate(){   // 예전 '날짜별 메모'를 목표(체크 항목)로 옮겨요 — 한 번만, 알아서
+  if(!S.todo) return; const G = S.goals = S.goals||[]; let i = 0;
+  Object.entries(S.todo).forEach(([k,txt])=>String(txt||"").split("\n").map(x=>x.trim()).filter(Boolean).forEach(n=>G.push({id:"g"+(Date.now()+i++).toString(36), n, d:k, done:0})));
+  delete S.todo; shKeep();
 }
-function habDay(k){   // 날짜 줄 밑에 작게: 그날 매일 할 일 몇 개 했는지 (오늘·지난 날만)
-  const end = new Date(k+"T23:59:59").getTime(), L = (S.habits||[]).filter(h=>(parseInt(String(h.id).slice(1),36)||0) <= end);   // 그날 이미 정해둔 것만 세요
-  if(!L.length || k>todayK()) return "";
-  const d = (S.hlog||{})[k]||{}, n = L.filter(h=>d[h.id]).length;
-  return `<span class="tdh2 ${n===L.length?"all":""}">매일 할 일 ${n}/${L.length}</span>`;
+function dayItems(k){   // 그날 체크할 것들: 습관 + 그날 목표
+  const tk = todayK(), hl = (S.hlog||{})[k]||{};
+  const hs = (S.habits||[]).filter(h=> k>=tk || habOn(h,k)).map(h=>({kind:"h", id:h.id, n:h.n, t:h.t, done:!!hl[h.id], lock:k>tk}));
+  const gs = (S.goals||[]).filter(g=>g.d===k).map(g=>({kind:"g", id:g.id, n:g.n, done:!!g.done}));
+  return hs.concat(gs);
 }
-function habToggle(id){
-  const k = todayK(), H = S.hlog = S.hlog||{}, d = H[k] = H[k]||{};
-  if(d[id]) delete d[id]; else { d[id] = Date.now(); try{ navigator.vibrate && navigator.vibrate(15); }catch(e){} }
-  if(!Object.keys(d).length) delete H[k];
-  shKeep(); renderTodo();
+function ckHTML(x,k){
+  return `<button class="ck ${x.kind==="g"?"goal":""} ${x.done?"on":""}" data-kind="${x.kind}" data-id="${x.id}" data-k="${k}" ${x.lock?"disabled":""}><span class="ckb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="ckn">${esc(x.n)}</span>${x.t&&x.t!=="아무 때나"?`<small>${x.t}</small>`:""}</button>`;
 }
-function habSet(){
-  const sh = document.getElementById("sheet"); let tm = "아무 때나", nm = "";
+function ckToggle(kind,id,k){
+  if(kind==="h"){ if(k>todayK()) return; const H = S.hlog = S.hlog||{}, d = H[k] = H[k]||{}; if(d[id]) delete d[id]; else d[id] = Date.now(); if(!Object.keys(d).length) delete H[k]; }
+  else { const g = (S.goals||[]).find(x=>x.id===id); if(!g) return; g.done = g.done ? 0 : Date.now(); }
+  try{ navigator.vibrate && navigator.vibrate(12); }catch(e){}
+  shKeep();
+}
+function monthStats(y,m){   // 그달 습관 이행율 · 목표 성공율 (오늘까지 기준)
+  const tk = todayK(), days = new Date(y,m+1,0).getDate(), per = {}; let hp = 0, hd = 0;
+  for(let i=1;i<=days;i++){ const k = ymd(mk(y,m,i)); if(k>tk) break; const hl = (S.hlog||{})[k]||{};
+    (S.habits||[]).forEach(h=>{ if(!habOn(h,k)) return; const p = per[h.id] = per[h.id]||{n:h.n,p:0,d:0}; p.p++; hp++; if(hl[h.id]){ p.d++; hd++; } }); }
+  const pre = y+"-"+String(m+1).padStart(2,"0"), G = (S.goals||[]).filter(g=>g.d.startsWith(pre) && (g.d<=tk || g.done));
+  return {hp, hd, gp:G.length, gd:G.filter(g=>g.done).length, per:Object.values(per)};
+}
+const tdPct = (a,b) => b ? Math.round(a*100/b) : null;
+function statsHTML(y,m){
+  const s = monthStats(y,m), hr = tdPct(s.hd,s.hp), gr = tdPct(s.gd,s.gp);
+  if(!s.hp && !s.gp) return "";
+  return `<div class="tst"><p class="tsth">${m+1}월 기록</p>
+    <div class="tstg"><div><span>습관 이행율</span><b>${hr==null?"-":hr+"%"}</b><small>${s.hd}/${s.hp}</small></div>
+    <div><span>목표 성공율</span><b>${gr==null?"-":gr+"%"}</b><small>${s.gd}/${s.gp}</small></div></div>
+    ${s.per.length?`<div class="tstl">${s.per.map(p=>{ const r = tdPct(p.d,p.p)||0; return `<div class="tstr"><span>${esc(p.n)}</span><i><em style="width:${r}%"></em></i><b>${r}%</b></div>`; }).join("")}</div>`:""}</div>`;
+}
+function renderTodo(){
+  todoMigrate();
+  const v = document.getElementById("v-todo"), t0 = new Date(), tk = todayK();
+  if(TD.y==null){ TD.y = t0.getFullYear(); TD.m = t0.getMonth(); }
+  // 오래된 기록 정리 (1년 넘은 것)
+  { const old = ymd(mk(t0.getFullYear()-1, t0.getMonth(), t0.getDate())); const H = S.hlog||{}; Object.keys(H).forEach(k=>{ if(k<old) delete H[k]; }); if(S.goals) S.goals = S.goals.filter(g=>g.d>=old); }
+  let body = "";
+  if(TD.mode==="week"){
+    const rows = [-3,-2,-1,0,1,2,3].map(o=>{ const d = mk(t0.getFullYear(), t0.getMonth(), t0.getDate()+o+TD.off*7), k = ymd(d), it = dayItems(k), red = d.getDay()===0 || !!HOL[k], sat = d.getDay()===6;
+      return `<div class="tdr ${k===tk?"on":""} ${k<tk?"past":""}">
+        <button class="tdd" data-day="${k}"><i class="${red?"red":sat?"sat":""}">${k===tk?"오늘":DOW[d.getDay()]}</i><b>${d.getMonth()+1}/${d.getDate()}</b></button>
+        <div class="tdm">${it.length ? it.map(x=>ckHTML(x,k)).join("") : ""}<button class="tde" data-day="${k}">+ 목표 적기</button></div></div>`; }).join("");
+    const s = mk(t0.getFullYear(), t0.getMonth(), t0.getDate()-3+TD.off*7), e = mk(t0.getFullYear(), t0.getMonth(), t0.getDate()+3+TD.off*7);
+    body = `<div class="tnav"><button data-wk="-1" aria-label="이전 주">‹</button><span>${s.getMonth()+1}/${s.getDate()} – ${e.getMonth()+1}/${e.getDate()}</span><button data-wk="1" aria-label="다음 주">›</button>${TD.off?`<button class="tnow" data-wk="0">오늘</button>`:""}</div>
+      <div class="tdlist">${rows}</div>${statsHTML(t0.getFullYear(), t0.getMonth())}`;
+  } else {
+    const y = TD.y, m = TD.m, first = mk(y,m,1), lead = (first.getDay()+6)%7, days = new Date(y,m+1,0).getDate();
+    let cells = ["월","화","수","목","금","토","일"].map((w,i)=>`<span class="tmw ${i===5?"sat":i===6?"red":""}">${w}</span>`).join("") + "<span></span>".repeat(lead);
+    for(let i=1;i<=days;i++){ const k = ymd(mk(y,m,i)), it = dayItems(k).filter(x=>!x.lock), n = it.filter(x=>x.done).length, r = it.length ? n/it.length : -1, dw = mk(y,m,i).getDay();
+      const lv = k>tk || r<0 ? "" : r>=1 ? "l4" : r>=.66 ? "l3" : r>=.33 ? "l2" : r>0 ? "l1" : "l0";
+      cells += `<button class="tmc ${lv} ${k===tk?"on":""} ${dw===6?"sat":(dw===0||HOL[k])?"red":""}" data-day="${k}"><b>${i}</b>${k<=tk&&it.length?`<small>${n}/${it.length}</small>`:""}</button>`; }
+    body = `<div class="tnav"><button data-mo="-1" aria-label="이전 달">‹</button><span>${y}년 ${m+1}월</span><button data-mo="1" aria-label="다음 달">›</button></div>
+      <div class="tmg">${cells}</div><p class="tmleg"><i class="l1"></i>조금 <i class="l3"></i>거의 <i class="l4"></i>다 했어요</p>${statsHTML(y,m)}`;
+  }
+  v.innerHTML = `<div class="tdtop"><h1 class="h1">할 일 리스트</h1><button class="tadd" id="tadd">+ 추가</button></div>
+    <div class="tseg"><button class="${TD.mode==="week"?"on":""}" data-mode="week">이번 주</button><button class="${TD.mode==="month"?"on":""}" data-mode="month">한 달</button></div>
+    ${!(S.habits||[]).length && !(S.goals||[]).length ? `<p class="qsub">약 먹기·혈압 체크 같은 습관이나, 그날 할 목표를 넣어보세요</p>` : ""}${body}`;
+  document.getElementById("tadd").onclick = ()=>todoAdd();
+  v.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ TD.mode = b.dataset.mode; if(TD.mode==="month"){ TD.y = t0.getFullYear(); TD.m = t0.getMonth(); } renderTodo(); });
+  v.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>{ const s = +b.dataset.wk; TD.off = s ? TD.off+s : 0; renderTodo(); });
+  v.querySelectorAll("[data-mo]").forEach(b=>b.onclick=()=>{ const d = mk(TD.y, TD.m + +b.dataset.mo, 1); TD.y = d.getFullYear(); TD.m = d.getMonth(); renderTodo(); });
+  v.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{ ckToggle(b.dataset.kind, b.dataset.id, b.dataset.k); renderTodo(); });
+  v.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>todoDay(b.dataset.day));
+}
+/* 하루 창: 그날 체크 + 목표 추가·빼기 */
+function todoDay(k){
+  const d = new Date(k+"T00:00:00"), sh = document.getElementById("sheet");
   const draw = ()=>{
-    const L = S.habits||[];
-    sh.innerHTML = `<h3>매일 할 일</h3><p>고르거나 직접 쓰고, 언제 하는지 눌러주세요</p>
-      <div class="hbpre">${HAB_PRE.map(x=>`<button class="hbp ${nm===x?"on":""}" data-n="${x}">${x}</button>`).join("")}</div>
-      <input id="hbin" class="hbin" maxlength="14" placeholder="직접 쓰기 (예: 허리약)" value="${esc(HAB_PRE.includes(nm)?"":nm)}">
-      <div class="hbtm">${HAB_T.map(x=>`<button class="hbp ${tm===x?"on":""}" data-t="${x}">${x}</button>`).join("")}</div>
-      <div class="opts"><button class="opt full" id="hbok" ${nm.trim()?"":"disabled"}>추가하기</button></div>
-      ${L.length?`<div class="hbcur"><p>지금 매일 할 일</p>${L.map(h=>`<div class="hbrow"><span>${esc(h.n)}${h.t&&h.t!=="아무 때나"?` <small>${h.t}</small>`:""}</span><button data-del="${h.id}">빼기</button></div>`).join("")}</div>`:""}
+    const it = dayItems(k);
+    sh.innerHTML = `<h3>${md(d)} ${DOW[d.getDay()]}요일</h3>${k>todayK()&&(S.habits||[]).length?`<p>습관은 그날이 되면 체크할 수 있어요</p>`:""}
+      <div class="tdy">${it.map(x=>`<div class="tdyr">${ckHTML(x,k)}${x.kind==="g"?`<button class="tdx" data-del="${x.id}">빼기</button>`:""}</div>`).join("") || `<p class="tdy0">아직 없어요</p>`}</div>
+      <div class="tdin"><input id="gin" class="hbin" maxlength="30" placeholder="이날 목표 (예: 3번 블록 해체)"><button class="tadd" id="gok">추가</button></div>
       <button class="close" id="cls">닫기</button>`;
-    const inp = document.getElementById("hbin"), ok = document.getElementById("hbok");
-    sh.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ nm = nm===b.dataset.n ? "" : b.dataset.n; draw(); });
-    sh.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ tm = b.dataset.t; draw(); });
-    inp.oninput = ()=>{ nm = inp.value; ok.disabled = !nm.trim(); sh.querySelectorAll("[data-n]").forEach(b=>b.classList.remove("on")); };
-    ok.onclick = ()=>{ const n = nm.trim(); if(!n) return; S.habits = (S.habits||[]).concat([{id:"h"+Date.now().toString(36), n, t:tm}]); nm = ""; tm = "아무 때나"; shKeep(); renderTodo(); draw(); };
-    sh.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ if(b.classList.contains("sure")){ S.habits = (S.habits||[]).filter(h=>h.id!==b.dataset.del); shKeep(); renderTodo(); draw(); } else { b.classList.add("sure"); b.textContent = "한 번 더 누르면 빠져요"; } });
+    sh.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{ ckToggle(b.dataset.kind, b.dataset.id, k); draw(); renderTodo(); });
+    sh.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ if(b.classList.contains("sure")){ S.goals = (S.goals||[]).filter(g=>g.id!==b.dataset.del); shKeep(); draw(); renderTodo(); } else { b.classList.add("sure"); b.textContent = "한 번 더"; } });
+    const gin = document.getElementById("gin"), add = ()=>{ const n = gin.value.trim(); if(!n) return; (S.goals = S.goals||[]).push({id:"g"+Date.now().toString(36), n, d:k, done:0}); shKeep(); draw(); renderTodo(); };
+    document.getElementById("gok").onclick = add; gin.onkeydown = e=>{ if(e.key==="Enter") add(); };
     document.getElementById("cls").onclick = closeDim;
   };
   draw(); openDim();
 }
-
-function todoEdit(k){
-  const d = new Date(k+"T00:00:00"), sh = document.getElementById("sheet"), T = S.todo = S.todo||{};
-  sh.innerHTML = `<h3>${md(d)} ${DOW[d.getDay()]}요일</h3><p>한 줄에 하나씩 적어주세요</p>
-    <textarea id="tdta" class="tdta" rows="6" placeholder="예) 3번 블록 해체">${esc(T[k]||"")}</textarea>
-    <div class="opts"><button class="opt full" id="tdsv">저장</button></div><button class="close" id="cls">닫기</button>`;
-  const ta = document.getElementById("tdta");
-  document.getElementById("tdsv").onclick = ()=>{ const v = ta.value.replace(/\s+$/,""); if(v.trim()) T[k] = v; else delete T[k]; shKeep(); closeDim(); renderTodo(); };
-  document.getElementById("cls").onclick = closeDim; openDim(); setTimeout(()=>{ try{ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){} }, 250);
+/* 추가 창: 습관(매일) / 목표(그날 하나) 고르기 */
+function todoAdd(){
+  const sh = document.getElementById("sheet"), t0 = new Date(); let kind = "h", tm = "아무 때나", nm = "", gd = todayK();
+  const draw = ()=>{
+    const L = S.habits||[];
+    const dates = [0,1,2,3,4,5,6].map(o=>{ const d = mk(t0.getFullYear(), t0.getMonth(), t0.getDate()+o), k = ymd(d); return `<button class="hbp ${gd===k?"on":""}" data-gd="${k}">${o===0?"오늘":o===1?"내일":`${d.getMonth()+1}/${d.getDate()} ${DOW[d.getDay()]}`}</button>`; }).join("");
+    sh.innerHTML = `<h3>할 일 추가</h3>
+      <div class="tseg tseg2"><button class="${kind==="h"?"on":""}" data-kind="h">습관<small>매일 체크</small></button><button class="${kind==="g"?"on":""}" data-kind="g">목표<small>그날 하나</small></button></div>
+      ${kind==="h" ? `<div class="hbpre">${HAB_PRE.map(x=>`<button class="hbp ${nm===x?"on":""}" data-n="${x}">${x}</button>`).join("")}</div>
+        <input id="hbin" class="hbin" maxlength="14" placeholder="직접 쓰기 (예: 허리약)" value="${esc(HAB_PRE.includes(nm)?"":nm)}">
+        <p class="tlab">언제 하나요</p><div class="hbtm">${HAB_T.map(x=>`<button class="hbp ${tm===x?"on":""}" data-t="${x}">${x}</button>`).join("")}</div>`
+      : `<input id="hbin" class="hbin" maxlength="30" placeholder="목표 (예: 3번 블록 해체)" value="${esc(nm)}">
+        <p class="tlab">언제 하나요</p><div class="hbtm">${dates}</div>`}
+      <div class="opts"><button class="opt full" id="hbok" ${nm.trim()?"":"disabled"}>추가하기</button></div>
+      ${kind==="h" && L.length?`<div class="hbcur"><p>지금 습관</p>${L.map(h=>`<div class="hbrow"><span>${esc(h.n)}${h.t&&h.t!=="아무 때나"?` <small>${h.t}</small>`:""}</span><button data-del="${h.id}">빼기</button></div>`).join("")}</div>`:""}
+      <button class="close" id="cls">닫기</button>`;
+    const inp = document.getElementById("hbin"), ok = document.getElementById("hbok");
+    sh.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{ if(kind!==b.dataset.kind){ kind = b.dataset.kind; nm = ""; draw(); } });
+    sh.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ nm = nm===b.dataset.n ? "" : b.dataset.n; draw(); });
+    sh.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ tm = b.dataset.t; nm = inp.value || nm; draw(); });
+    sh.querySelectorAll("[data-gd]").forEach(b=>b.onclick=()=>{ gd = b.dataset.gd; nm = inp.value; draw(); });
+    inp.oninput = ()=>{ nm = inp.value; ok.disabled = !nm.trim(); sh.querySelectorAll("[data-n]").forEach(b=>b.classList.remove("on")); };
+    ok.onclick = ()=>{ const n = nm.trim(); if(!n) return;
+      if(kind==="h") S.habits = (S.habits||[]).concat([{id:"h"+Date.now().toString(36), n, t:tm}]);
+      else (S.goals = S.goals||[]).push({id:"g"+Date.now().toString(36), n, d:gd, done:0});
+      shKeep(); renderTodo(); closeDim(); toast(kind==="h" ? "매일 체크할 수 있게 넣었어요" : "목표를 넣었어요"); };
+    sh.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ if(b.classList.contains("sure")){ S.habits = (S.habits||[]).filter(h=>h.id!==b.dataset.del); shKeep(); renderTodo(); draw(); } else { b.classList.add("sure"); b.textContent = "한 번 더 누르면 빠져요"; } });
+    document.getElementById("cls").onclick = closeDim;
+  };
+  draw(); openDim();
 }
 
 function renderLeave(){
@@ -2219,6 +2333,14 @@ const I18N = {
 "내 출근표":["My timesheet","Мой табель","Tabelim","මගේ පැමිණීම"],
 "오늘":["Today","Сегодня","Bugun","අද"],
 "매일 할 일":["Daily","Ежедневно","Har kuni","දිනපතා"],
+"+ 추가":["+ Add","+ Добавить","+ Qoʻshish","+ එකතු"],"추가":["Add","Добавить","Qoʻshish","එකතු"],"이번 주":["This week","Неделя","Shu hafta","මේ සතිය"],"한 달":["Month","Месяц","Oy","මාසය"],
+"+ 목표 적기":["+ Add a goal","+ Цель","+ Maqsad","+ ඉලක්කය"],"습관 이행율":["Habits done","Привычки","Odatlar","පුරුදු"],"목표 성공율":["Goals done","Цели","Maqsadlar","ඉලක්ක"],
+"할 일 추가":["Add to-do","Добавить дело","Vazifa qoʻshish","එකතු කරන්න"],"습관":["Habit","Привычка","Odat","පුරුද්ද"],"목표":["Goal","Цель","Maqsad","ඉලක්කය"],
+"매일 체크":["Check daily","Каждый день","Har kuni","දිනපතා"],"그날 하나":["One day","Один день","Bir kun","එක් දිනක්"],"언제 하나요":["When?","Когда?","Qachon?","කවදාද?"],"지금 습관":["Current habits","Привычки","Odatlar","පුරුදු"],
+"아직 없어요":["Nothing yet","Пока нет","Hali yoʻq","තවම නැත"],"한 번 더":["Tap again","Ещё раз","Yana","නැවත"],
+"습관은 그날이 되면 체크할 수 있어요":["Habits can be checked on the day","Привычку можно отметить в тот день","Odat oʻsha kuni belgilanadi","පුරුද්ද ඒ දිනයේ ලකුණු කළ හැක"],
+"약 먹기·혈압 체크 같은 습관이나, 그날 할 목표를 넣어보세요":["Add habits like medicine, or a goal for the day","Добавьте привычку или цель на день","Odat yoki kunlik maqsad qoʻshing","පුරුද්දක් හෝ ඉලක්කයක් එකතු කරන්න"],
+"매일 체크할 수 있게 넣었어요":["Added — check it every day","Добавлено","Qoʻshildi","එකතු කළා"],"목표를 넣었어요":["Goal added","Цель добавлена","Maqsad qoʻshildi","ඉලක්කය එකතු කළා"],
 "+ 매일 할 일 넣기":["+ Add a daily habit","+ Добавить привычку","+ Kundalik odat qoʻshish","+ දිනපතා කාර්යයක්"],
 "약 먹기, 혈압 체크처럼 매일 하는 것":["Like medicine or blood pressure check","Лекарства, давление и т.п.","Dori, qon bosimi kabi","ඖෂධ, රුධිර පීඩනය වගේ"],
 "설정":["Edit","Настроить","Sozlash","සකසන්න"],
