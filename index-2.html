@@ -1054,6 +1054,30 @@ body.wide{padding-bottom:0}
 .hbd.on{border-color:var(--discovery);background:var(--discovery);color:#fff;font-weight:700}
 .tstr.g em{background:#7FC3A5}
 #v-todo .tde{color:#D1D6DB;padding:8px 0;font-size:14px}
+/* 할 일 리스트: 흰 배경, 박스 없이 */
+body.tdbg{background:var(--card)}
+body.tdbg .foot,body.tdbg footer{background:none}
+#v-todo .tdlist{background:none;box-shadow:none;border-radius:0;padding:0 4px;border-top:1px solid var(--line)}
+#v-todo .tseg{background:#F2F4F6}
+#v-todo .tst{background:none;box-shadow:none;border-radius:0;padding:20px 4px 8px;margin:18px 0 6px;border-top:8px solid #F2F4F6}
+.tmg2{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:26px repeat(var(--wk),1fr);min-height:330px;margin:0 -4px}
+.tmg2 .tmw{display:flex;align-items:center;justify-content:center;padding:0}
+.tmx{border-top:1px solid var(--line)}
+.tmc2{border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;padding:8px 0 4px;min-width:0}
+.tmc2 b{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15.5px;font-weight:600}
+.tmc2.sat b{color:#5B7FC4} .tmc2.red b{color:#E5676B}
+.tmc2.on b{background:var(--discovery);color:#fff!important;font-weight:700}
+.tmc2.full:not(.on) b{background:#EEF3FD}
+.tdots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:40px}
+.tdots i,.tmleg2 i{width:8px;height:8px;border-radius:50%;box-sizing:border-box;border:1.5px solid #C5CCD5;display:block}
+.tdots i.g,.tmleg2 i.g{border-radius:2px}
+.tdots i.on.h,.tmleg2 i.on.h{background:var(--discovery);border-color:var(--discovery)}
+.tdots i.on.g,.tmleg2 i.on.g{background:#34A57A;border-color:#34A57A}
+.tdots i.fut{border:0;background:#E5E8EB}
+.tdots em{font-style:normal;font-size:10px;color:var(--sub);line-height:8px}
+.tmc2:active{background:#F5F7FA}
+.tmleg2{display:flex;justify-content:center;gap:16px;font-size:12px;color:var(--sub);margin:10px 0 0;border-top:1px solid var(--line);padding-top:10px}
+.tmleg2 span{display:flex;align-items:center;gap:6px}
 .tdy{margin:4px 0 16px}
 .tdyr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
 .tdyr .tdx{border:0;background:none;font:inherit;font-size:13px;color:var(--sub);padding:6px 4px;flex:none}
@@ -1233,7 +1257,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1212-5";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1212-6";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -1633,13 +1657,17 @@ function renderTodo(){
       <div class="tdlist">${rows}</div>`;
   } else {
     const y = TD.y, m = TD.m, first = mk(y,m,1), lead = (first.getDay()+6)%7, days = new Date(y,m+1,0).getDate();
-    let cells = ["월","화","수","목","금","토","일"].map((w,i)=>`<span class="tmw ${i===5?"sat":i===6?"red":""}">${w}</span>`).join("") + "<span></span>".repeat(lead);
-    for(let i=1;i<=days;i++){ const k = ymd(mk(y,m,i)), dw = mk(y,m,i).getDay();
-      const it = dayItems(k).filter(x=>!x.lock && ((x.h.rep||{}).type!=="perweek" || x.done)), n = it.filter(x=>x.done).length, r = it.length ? n/it.length : -1;
-      const lv = k>tk || r<0 ? "" : r>=1 ? "l4" : r>=.66 ? "l3" : r>=.33 ? "l2" : r>0 ? "l1" : "l0";
-      cells += `<button class="tmc ${lv} ${k===tk?"on":""} ${dw===6?"sat":(dw===0||HOL[k])?"red":""}" data-day="${k}"><b>${i}</b>${k<=tk&&it.length?`<small>${n}/${it.length}</small>`:""}</button>`; }
+    const wks = Math.ceil((lead+days)/7);
+    let cells = ["월","화","수","목","금","토","일"].map((w,i)=>`<span class="tmw ${i===5?"sat":i===6?"red":""}">${w}</span>`).join("") + "<span class=\"tmx\"></span>".repeat(lead);
+    for(let i=1;i<=days;i++){ const k = ymd(mk(y,m,i)), dw = mk(y,m,i).getDay(), all = dayItems(k);
+      const it = all.filter(x=>(x.h.rep||{}).type!=="perweek" || x.done), fut = k>tk;
+      const dots = it.slice(0,6).map(x=>`<i class="${x.h.kind==="g"?"g":"h"} ${fut?"fut":x.done?"on":""}"></i>`).join("") + (it.length>6?`<em>+${it.length-6}</em>`:"");
+      const full = !fut && it.length && it.every(x=>x.done);
+      cells += `<button class="tmc2 ${k===tk?"on":""} ${full?"full":""} ${dw===6?"sat":(dw===0||HOL[k])?"red":""}" data-day="${k}"><b>${i}</b><span class="tdots">${dots}</span></button>`; }
+    cells += "<span class=\"tmx\"></span>".repeat(wks*7-lead-days);
     body = `<div class="tnav"><button data-mo="-1" aria-label="이전 달">‹</button><span>${y}년 ${m+1}월</span><button data-mo="1" aria-label="다음 달">›</button></div>
-      <div class="tmg">${cells}</div><p class="tmleg"><i class="l1"></i>조금 <i class="l3"></i>거의 <i class="l4"></i>다 했어요</p>${statsHTML(y,m)}`;
+      <div class="tmg2" id="tmg2" style="--wk:${wks}">${cells}</div>
+      <p class="tmleg2"><span><i class="h on"></i>습관</span><span><i class="g on"></i>목표</span><span><i class="h"></i>안 함</span></p>${statsHTML(y,m)}`;
   }
   v.innerHTML = `<div class="tdtop"><h1 class="h1">할 일 리스트</h1><button class="tadd" id="tadd">+ 추가</button></div>
     <div class="tseg"><button class="${TD.mode==="week"?"on":""}" data-mode="week">이번 주</button><button class="${TD.mode==="month"?"on":""}" data-mode="month">한 달</button></div>
@@ -1650,7 +1678,14 @@ function renderTodo(){
   v.querySelectorAll("[data-mo]").forEach(b=>b.onclick=()=>{ const d = mk(TD.y, TD.m + +b.dataset.mo, 1); TD.y = d.getFullYear(); TD.m = d.getMonth(); renderTodo(); });
   v.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{ ckToggle(b.dataset.id, b.dataset.k); renderTodo(); });
   v.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>todoDay(b.dataset.day));
+  tmFit();
 }
+function tmFit(){   // 한 달 달력이 화면 한가득 (아래로 내리면 이번 달 기록)
+  const g = document.getElementById("tmg2"); if(!g || document.getElementById("v-todo").hidden) return;
+  const nav = document.getElementById("navMe"), tabH = nav ? nav.offsetHeight : 70, top = g.getBoundingClientRect().top + window.scrollY;
+  g.style.height = Math.max(330, window.innerHeight - top - tabH - 44) + "px";
+}
+window.addEventListener("resize", ()=>{ try{ tmFit(); }catch(e){} });
 /* 하루 창: 그날 체크 (달력에서 날짜 누를 때) */
 function todoDay(k){
   const d = new Date(k+"T00:00:00"), sh = document.getElementById("sheet");
@@ -3584,6 +3619,7 @@ async function mealPull(){
 function go(v){
   view = v; if(v!=="admin"){ syncFromLead(); syncAllOut(); wxLoad(); shPull(); } else shPullAll();
   ["team","today","leave","sheet","todo","admin"].forEach(x=>document.getElementById("v-"+x).hidden = x!==v);
+  document.body.classList.toggle("tdbg", v==="todo");   // 할 일 리스트만 흰 배경 (내 공간 느낌)
   document.body.classList.toggle("wide", v==="admin");
   if(v==="admin"){ document.getElementById("navMe").hidden = true; document.getElementById("navTeam").hidden = true; renderAdmin(); }
   else if(view==="admin" || true){ document.getElementById("navMe").hidden = cat!=="me"; document.getElementById("navTeam").hidden = cat!=="team"; }
