@@ -963,6 +963,38 @@ body.wide{padding-bottom:0}
 .tdr.past{opacity:.55}
 .tdta{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:14px;font:inherit;font-size:16px;line-height:1.6;background:var(--card);color:var(--text);resize:vertical;margin-bottom:12px}
 .tdta:focus{outline:none;border-color:#8FAAE0}
+/* 매일 할 일 */
+.hbempty{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;border:1.5px dashed #C9D3E3;background:none;border-radius:20px;padding:20px 12px;margin:6px 0 22px;font:inherit;color:var(--text)}
+.hbempty b{font-size:16px;color:var(--discovery)} .hbempty span{font-size:12.5px;color:var(--sub)}
+.hbx{margin:6px 0 24px}
+.hbh{display:flex;align-items:center;gap:8px;margin:0 2px 10px}
+.hbh b{font-size:15px} .hbh .hbn{font-size:13px;color:var(--sub)}
+.hbadd{margin-left:auto;border:0;background:none;font:inherit;font-size:13px;color:var(--sub);padding:6px 4px;opacity:.8}
+.hbg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hb{display:flex;align-items:center;gap:12px;border:0;background:var(--card);border-radius:18px;padding:16px 14px;font:inherit;color:var(--text);text-align:left;box-shadow:0 6px 18px -12px rgba(0,37,84,.2);min-height:70px}
+.hb:active{transform:scale(.97)}
+.hbc{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #D1D6DB;display:flex;align-items:center;justify-content:center;color:transparent;transition:background .2s,border-color .2s}
+.hbc svg{width:18px;height:18px}
+.hbt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.hbt b{font-size:16px;font-weight:700;line-height:1.3;word-break:keep-all}
+.hbt small{font-size:12px;color:var(--sub)}
+.hb.on{background:#EEF3FD}
+.hb.on .hbc{background:var(--discovery);border-color:var(--discovery);color:#fff}
+.hb.on .hbt b{color:var(--discovery)}
+.tdh2{font-size:12px;color:#B0B8C1;margin-top:2px}
+.tdh2.all{color:#5B7FC4}
+.hbpre,.hbtm{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.hbp{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:10px 14px;font:inherit;font-size:15px;color:var(--text)}
+.hbp.on{border-color:var(--discovery);background:var(--soft);color:var(--discovery);font-weight:700}
+.hbin{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font:inherit;font-size:16px;margin:0 0 14px;background:var(--card);color:var(--text)}
+.hbin:focus{outline:none;border-color:#8FAAE0}
+#hbok:disabled{opacity:.35}
+.hbcur{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.hbcur>p{font-size:13px;color:var(--sub);margin:0 0 6px}
+.hbrow{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;font-size:15.5px}
+.hbrow small{color:var(--sub);font-size:12px;margin-left:4px}
+.hbrow button{border:0;background:none;font:inherit;font-size:13.5px;color:var(--sub);padding:6px 4px}
+.hbrow button.sure{color:#E5676B;font-weight:600}
 .tcard .pick.wk:last-child{margin-bottom:auto}
 /* 이번 주 요일 띠: 동그라미 안에 요일, 밑에 날짜 — 오늘만 색이 채워져요 */
 .tcard .wstrip{display:flex;justify-content:space-between;gap:4px;margin:auto 0;padding:18px 2px}
@@ -1135,7 +1167,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1212-1";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1212-2";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -1466,12 +1498,59 @@ function renderTodo(){
     const L = txt.split("\n").map(x=>x.trim()).filter(Boolean), red = d.getDay()===0 || !!HOL[k], sat = d.getDay()===6;
     return `<button class="tdr ${k===tk?"on":""} ${k<tk?"past":""}" data-k="${k}">
       <span class="tdd"><i class="${red?"red":sat?"sat":""}">${k===tk?"오늘":DOW[d.getDay()]}</i><b>${d.getMonth()+1}/${d.getDate()}</b></span>
-      <span class="tdm">${L.length ? L.map(x=>`<span class="tdl">${esc(x)}</span>`).join("") : `<span class="tde">할 일 적기</span>`}</span></button>`; }).join("");
-  v.innerHTML = `<h1 class="h1">할 일 리스트</h1><p class="qsub">날짜를 눌러 할 일을 적어두세요</p><div class="tdlist">${rows}</div>`;
+      <span class="tdm">${L.length ? L.map(x=>`<span class="tdl">${esc(x)}</span>`).join("") : `<span class="tde">할 일 적기</span>`}${habDay(k)}</span></button>`; }).join("");
+  v.innerHTML = `<h1 class="h1">할 일 리스트</h1>${habHTML()}<p class="qsub">날짜를 눌러 할 일을 적어두세요</p><div class="tdlist">${rows}</div>`;
   v.querySelectorAll(".tdr").forEach(b=>b.onclick=()=>todoEdit(b.dataset.k));
+  v.querySelectorAll(".hb").forEach(b=>b.onclick=()=>habToggle(b.dataset.id));
+  v.querySelectorAll(".hbadd,.hbempty").forEach(b=>b.onclick=habSet);
+  { const H = S.hlog = S.hlog||{}, o2 = ymd(mk(t0.getFullYear(), t0.getMonth(), t0.getDate()-60)); Object.keys(H).forEach(k=>{ if(k<o2) delete H[k]; }); }
   // 지난 기록은 60일 지나면 정리 (폰 저장 공간)
   const old = ymd(mk(t0.getFullYear(), t0.getMonth(), t0.getDate()-60)); let ch = false; Object.keys(T).forEach(k=>{ if(k<old){ delete T[k]; ch = true; } }); if(ch) shKeep();
 }
+/* ----- 매일 할 일 (약·혈압 체크처럼 매일 하는 것) — 오늘 한 것만 누르면 체크, 자정 지나면 새로 ----- */
+const HAB_PRE = ["약 먹기","혈압 체크","혈당 체크","물 마시기","스트레칭","안약 넣기"];
+const HAB_T = ["아무 때나","아침","점심","저녁","자기 전"];
+function habHTML(){
+  const L = S.habits||[], done = (S.hlog||{})[todayK()]||{};
+  if(!L.length) return `<button class="hbempty"><b>+ 매일 할 일 넣기</b><span>약 먹기, 혈압 체크처럼 매일 하는 것</span></button>`;
+  const n = L.filter(h=>done[h.id]).length;
+  return `<div class="hbx"><div class="hbh"><b>매일 할 일</b><span class="hbn">${n}/${L.length}</span><button class="hbadd">설정</button></div>
+    <div class="hbg">${L.map(h=>`<button class="hb ${done[h.id]?"on":""}" data-id="${h.id}"><span class="hbc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="hbt"><b>${esc(h.n)}</b>${h.t&&h.t!=="아무 때나"?`<small>${h.t}</small>`:""}</span></button>`).join("")}</div></div>`;
+}
+function habDay(k){   // 날짜 줄 밑에 작게: 그날 매일 할 일 몇 개 했는지 (오늘·지난 날만)
+  const end = new Date(k+"T23:59:59").getTime(), L = (S.habits||[]).filter(h=>(parseInt(String(h.id).slice(1),36)||0) <= end);   // 그날 이미 정해둔 것만 세요
+  if(!L.length || k>todayK()) return "";
+  const d = (S.hlog||{})[k]||{}, n = L.filter(h=>d[h.id]).length;
+  return `<span class="tdh2 ${n===L.length?"all":""}">매일 할 일 ${n}/${L.length}</span>`;
+}
+function habToggle(id){
+  const k = todayK(), H = S.hlog = S.hlog||{}, d = H[k] = H[k]||{};
+  if(d[id]) delete d[id]; else { d[id] = Date.now(); try{ navigator.vibrate && navigator.vibrate(15); }catch(e){} }
+  if(!Object.keys(d).length) delete H[k];
+  shKeep(); renderTodo();
+}
+function habSet(){
+  const sh = document.getElementById("sheet"); let tm = "아무 때나", nm = "";
+  const draw = ()=>{
+    const L = S.habits||[];
+    sh.innerHTML = `<h3>매일 할 일</h3><p>고르거나 직접 쓰고, 언제 하는지 눌러주세요</p>
+      <div class="hbpre">${HAB_PRE.map(x=>`<button class="hbp ${nm===x?"on":""}" data-n="${x}">${x}</button>`).join("")}</div>
+      <input id="hbin" class="hbin" maxlength="14" placeholder="직접 쓰기 (예: 허리약)" value="${esc(HAB_PRE.includes(nm)?"":nm)}">
+      <div class="hbtm">${HAB_T.map(x=>`<button class="hbp ${tm===x?"on":""}" data-t="${x}">${x}</button>`).join("")}</div>
+      <div class="opts"><button class="opt full" id="hbok" ${nm.trim()?"":"disabled"}>추가하기</button></div>
+      ${L.length?`<div class="hbcur"><p>지금 매일 할 일</p>${L.map(h=>`<div class="hbrow"><span>${esc(h.n)}${h.t&&h.t!=="아무 때나"?` <small>${h.t}</small>`:""}</span><button data-del="${h.id}">빼기</button></div>`).join("")}</div>`:""}
+      <button class="close" id="cls">닫기</button>`;
+    const inp = document.getElementById("hbin"), ok = document.getElementById("hbok");
+    sh.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ nm = nm===b.dataset.n ? "" : b.dataset.n; draw(); });
+    sh.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ tm = b.dataset.t; draw(); });
+    inp.oninput = ()=>{ nm = inp.value; ok.disabled = !nm.trim(); sh.querySelectorAll("[data-n]").forEach(b=>b.classList.remove("on")); };
+    ok.onclick = ()=>{ const n = nm.trim(); if(!n) return; S.habits = (S.habits||[]).concat([{id:"h"+Date.now().toString(36), n, t:tm}]); nm = ""; tm = "아무 때나"; shKeep(); renderTodo(); draw(); };
+    sh.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ if(b.classList.contains("sure")){ S.habits = (S.habits||[]).filter(h=>h.id!==b.dataset.del); shKeep(); renderTodo(); draw(); } else { b.classList.add("sure"); b.textContent = "한 번 더 누르면 빠져요"; } });
+    document.getElementById("cls").onclick = closeDim;
+  };
+  draw(); openDim();
+}
+
 function todoEdit(k){
   const d = new Date(k+"T00:00:00"), sh = document.getElementById("sheet"), T = S.todo = S.todo||{};
   sh.innerHTML = `<h3>${md(d)} ${DOW[d.getDay()]}요일</h3><p>한 줄에 하나씩 적어주세요</p>
@@ -2139,6 +2218,16 @@ const I18N = {
 "쉬는 날 계획":["Days off","Выходные","Dam olish","නිවාඩු"],
 "내 출근표":["My timesheet","Мой табель","Tabelim","මගේ පැමිණීම"],
 "오늘":["Today","Сегодня","Bugun","අද"],
+"매일 할 일":["Daily","Ежедневно","Har kuni","දිනපතා"],
+"+ 매일 할 일 넣기":["+ Add a daily habit","+ Добавить привычку","+ Kundalik odat qoʻshish","+ දිනපතා කාර්යයක්"],
+"약 먹기, 혈압 체크처럼 매일 하는 것":["Like medicine or blood pressure check","Лекарства, давление и т.п.","Dori, qon bosimi kabi","ඖෂධ, රුධිර පීඩනය වගේ"],
+"설정":["Edit","Настроить","Sozlash","සකසන්න"],
+"고르거나 직접 쓰고, 언제 하는지 눌러주세요":["Pick or type, then choose when","Выберите или впишите, затем время","Tanlang yoki yozing, keyin vaqtini","තෝරන්න හෝ ලියන්න, පසුව වේලාව"],
+"약 먹기":["Medicine","Лекарство","Dori ichish","ඖෂධ"],"혈압 체크":["Blood pressure","Давление","Qon bosimi","රුධිර පීඩනය"],"혈당 체크":["Blood sugar","Сахар","Qand","සීනි"],
+"물 마시기":["Drink water","Пить воду","Suv ichish","වතුර බොන්න"],"스트레칭":["Stretching","Растяжка","Choʻzilish","දිගු කිරීම"],"안약 넣기":["Eye drops","Глазные капли","Koʻz tomchisi","ඇස් බෙහෙත්"],
+"아무 때나":["Anytime","Любое время","Istalgan vaqt","ඕනෑම වේලාවක"],"아침":["Morning","Утро","Ertalab","උදේ"],"자기 전":["Before bed","Перед сном","Uxlashdan oldin","නින්දට පෙර"],
+"추가하기":["Add","Добавить","Qoʻshish","එකතු කරන්න"],"지금 매일 할 일":["Current daily habits","Текущие привычки","Hozirgi odatlar","දැනට ඇති"],"빼기":["Remove","Убрать","Olib tashlash","ඉවත් කරන්න"],
+"한 번 더 누르면 빠져요":["Tap again to remove","Нажмите ещё раз","Yana bosing","නැවත ඔබන්න"],
 "할 일 리스트":["To-do list","Список дел","Vazifalar","කළ යුතු දේ"],
 "날짜를 눌러 할 일을 적어두세요":["Tap a date to write your to-dos","Нажмите на дату, чтобы записать дела","Vazifani yozish uchun sanani bosing","කළ යුතු දේ ලිවීමට දිනය ඔබන්න"],
 "할 일 적기":["Add to-do","Добавить дело","Vazifa qoʻshish","එකතු කරන්න"],
