@@ -1093,6 +1093,11 @@ body.tdbg .foot,body.tdbg footer{background:none}
 .t2off>span{font-size:13px;color:var(--sub);margin-right:2px}
 .t2off .tnm{font-size:14.5px;padding:7px 12px}
 .t2un{font-size:13px;color:var(--sub);margin:0 2px 14px}
+.tabs button[hidden]{display:none}
+.lvw{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 14px;padding:2px}
+.lvw::-webkit-scrollbar{display:none}
+.lvw button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;font:inherit;font-size:14.5px;color:var(--text)}
+.lvw button.on{border-color:var(--discovery);background:var(--discovery);color:#fff;font-weight:700}
 .t2send{margin-top:0;padding:19px;font-size:18px;border-radius:20px;box-shadow:0 10px 22px -12px rgba(0,48,135,.6)}
 .t2b{min-height:0}
 .t2n span{font-size:19px;padding:13px 14px}
@@ -1246,11 +1251,12 @@ html:not([lang="ko"]) .wsd i{font-size:12px}
 </main>
 
 <nav class="tabs" id="navMe" aria-label="내 근무 화면 이동">
-  <div class="in" style="--tn:4">
+  <div class="in" id="navMeIn" style="--tn:4">
     <button data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>오늘</button>
     <button data-v="leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>휴무</button>
     <button data-v="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>기록</button>
     <button data-v="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l1.5 1.5L8 5.5M4 12.5l1.5 1.5L8 11.5M4 18.5l1.5 1.5L8 17.5M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5"/></svg>할일</button>
+    <button data-v="team" id="tabTeam" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20c-.5-2.5-1.8-4.2-3.5-5"/></svg>우리조</button>
   </div>
 </nav>
 <nav class="tabs" id="navTeam" aria-label="우리 조 화면 이동" hidden>
@@ -1293,7 +1299,7 @@ const josa = w => ((w.charCodeAt(w.length-1)-0xAC00)%28 ? "이에요" : "예요"
 const TEST_FLAG = false;
 const TEST = TEST_FLAG && !/github\.io$/i.test(location.hostname);
 const KEY = TEST ? "teamwork2-test" : "teamwork2-v1";
-const APP_VER = "1212-12";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
+const APP_VER = "1212-13";   // 화면 맨 아래에 작게 보여요. 폰마다 새 버전인지 확인용
 let VIEWAS = null;   // 관리자가 다른 사람 화면을 "보기 전용"으로 볼 때 (이때는 아무것도 저장·전송 안 해요)
 
 let S = {name:"", rec:{}, wk:{}, chk:{}};
@@ -1774,7 +1780,41 @@ function todoAdd(){
   draw(); openDim();
 }
 
+let lvWho = "";   // 휴무 달력에서 조장이 고른 조원 ("" = 나)
+function lvChips(){
+  if(!isLeader()) return "";
+  const names = S.team.crew.map(p=>p.n).filter(n=>n!==S.name);
+  return `<div class="lvw"><button class="${lvWho?"":"on"}" data-who="">나</button>${names.map(n=>`<button class="${lvWho===n?"on":""}" data-who="${esc(n)}">${esc(n)}</button>`).join("")}</div>`;
+}
+function lvBind(){ document.querySelectorAll("#v-leave [data-who]").forEach(b=>b.onclick=()=>{ lvWho = b.dataset.who; renderLeave(); }); }
+function renderLeaveFor(n){   // 조장: 조원 한 명의 쉬는 날 달력 (눌러서 대신 넣기)
+  const {y,m} = lm, first = mk(y,m,1), dim = mk(y,m+1,0).getDate(), t = todayK(), off = (first.getDay()+6)%7;
+  const mine = {}; teamLeaves(y,m).forEach(x=>{ if(x.n===n) mine[x.k] = x; });
+  let cells = "<div></div>".repeat(off);
+  for(let i=1;i<=dim;i++){ const d = mk(y,m,i), k = ymd(d), dw = d.getDay(), h = HOL[k], x = mine[k], w = isRest(d,k) ? wkOf(k)[n] : "";
+    let inner = `<span class="n">${i}</span>`;
+    if(x) inner += `<span class="chip c-${x.t}">${LBL[x.t]||x.t}</span>`;
+    else if(w==="w") inner += `<span class="chip c-w">출근</span>`; else if(w==="o") inner += `<span class="chip c-o">쉼</span>`;
+    else if(h) inner += `<span class="hn">${h[0]}</span>`;
+    cells += `<button class="cell ${dw===6&&!h?"sat":""} ${(dw===0||h)?"red":""} ${k===t?"today":""} ${x?"lv":""}" data-k="${k}">${inner}</button>`; }
+  document.getElementById("v-leave").innerHTML = `
+    <h1 class="h1">${esc(n)}님은 언제 쉬나요?</h1>
+    <p class="qsub">날짜를 눌러 대신 넣어주세요</p>
+    ${lvChips()}
+    <div class="mnav"><button id="lp" aria-label="이전 달">‹</button><b>${y}년 ${m+1}월</b><button id="ln" aria-label="다음 달">›</button></div>
+    <div class="cal"><div class="wk"><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div><div>일</div></div><div class="grid">${cells}</div>
+      <div class="legend"><span><i class="c-a"></i>연차</span><span><i class="c-h"></i>반차</span><span><i class="c-m"></i>월차</span><span><i class="c-w"></i>주말 출근</span></div></div>`;
+  document.getElementById("lp").onclick=()=>{ lm = shift(lm,-1); renderLeave(); };
+  document.getElementById("ln").onclick=()=>{ lm = shift(lm,1); renderLeave(); };
+  lvBind();
+  document.querySelectorAll("#v-leave .cell").forEach(b=>b.onclick=()=>{ const k = b.dataset.k, d = new Date(k+"T00:00:00");
+    if(!isRest(d,k)) return leadPick(k, n);
+    const cur = wkOf(k)[n];
+    modal(`${esc(n)} · ${md(d)}`, "이날 출근하나요?", [{v:"w",l:"출근해요",on:cur==="w"},{v:"o",l:"쉬어요",on:cur==="o"}].concat(cur?[{v:"del",l:"체크 지우기",del:1,full:1}]:[]), v=>wkSet(k, n, v==="del"?"":v)); });
+}
 function renderLeave(){
+  if(lvWho && (!isLeader() || !S.team.crew.some(p=>p.n===lvWho))) lvWho = "";
+  if(lvWho) return renderLeaveFor(lvWho);
   const {y,m} = lm, first = mk(y,m,1), dim = mk(y,m+1,0).getDate(), t = todayK();
   const off = (first.getDay()+6)%7;
   let cells = ""; const list = [], oth = {};
@@ -1795,6 +1835,7 @@ function renderLeave(){
   document.getElementById("v-leave").innerHTML = `
     <h1 class="h1">이번달 언제 쉬세요?</h1>
     <p class="qsub">날짜를 클릭해 근무를 기록하세요</p>
+    ${lvChips()}
     <div class="mnav"><button id="lp" aria-label="이전 달">‹</button><b>${y}년 ${m+1}월</b><button id="ln" aria-label="다음 달">›</button></div>
     <div class="fillb"><span>${m+1}월 평일 한 번에</span><button data-fill="5">전부 5시</button><button data-fill="6">전부 6시</button></div>
     ${lastFill && lastFill.ym===y+"-"+m ? `<p class="undof">평일을 ${lastFill.t}시로 채웠어요. 날짜를 눌러 하나씩 바꿀 수 있어요. <button class="lnk" id="undoFill">되돌리기</button></p>`:""}
@@ -1805,6 +1846,7 @@ function renderLeave(){
     ${wkList(y,m)}`;
   document.getElementById("lp").onclick=()=>{ lm = shift(lm,-1); renderLeave(); };
   document.getElementById("ln").onclick=()=>{ lm = shift(lm,1); renderLeave(); };
+  lvBind();
   document.querySelectorAll("#v-leave [data-fill]").forEach(b=>b.onclick=()=>fillWeek(b.dataset.fill));
   const uf = document.getElementById("undoFill"); if(uf) uf.onclick = ()=>{ Object.entries(lastFill.prev).forEach(([k,v])=>{ if(v) S.rec[k] = v; else delete S.rec[k]; }); lastFill = null; save(); renderLeave(); toast("채우기 전으로 되돌렸어요"); };
   document.querySelectorAll("#v-leave [data-cok]").forEach(b=>b.onclick=()=>{ const x = myEntry(b.dataset.cok); if(x){ x.cok = true; x.cokAt = Date.now(); } save(); renderLeave(); toast("조장님께 확인했다고 알렸어요"); });
@@ -2132,12 +2174,12 @@ function teamToday2(){
     <div class="t2wrap">${box(M.A,M.la)}${box(M.B,M.lb)}</div>
     ${un.length?`<p class="t2un">아직 안 정한 사람 ${un.length}명 · 박스를 눌러 정해주세요</p>`:""}
     <button class="tcta t2send" id="img">반장님께 보내기</button>
-    ${un.length?'<div class="tlinks"><button id="nudge">재촉 문구 복사</button></div>':""}`;
+    <div class="tlinks">${un.length?'<button id="nudge">재촉 문구 복사</button>':""}<button id="toMng">조원 특이사항 ›</button></div>`;
 }
 function t2Fit(){   // 오늘 현황: 두 박스가 화면을 채우게 (보내기 버튼은 탭 바로 위)
   const w = document.querySelector("#v-team .t2wrap"); if(!w || document.getElementById("v-team").hidden) return;
   w.style.minHeight = "0px";
-  const nav = document.getElementById("navTeam"), tabH = nav ? nav.offsetHeight : 70, doc = document.documentElement;
+  const nav = document.getElementById("navMe"), tabH = nav ? nav.offsetHeight : 70;
   const ft = document.querySelector("footer.credit"), wr = w.getBoundingClientRect(), end = ft ? ft.getBoundingClientRect().bottom : wr.bottom;
   const extra = end - wr.bottom, top = wr.top + window.scrollY;   // 박스 아래(보내기 버튼·하단 표기) 높이
   w.style.minHeight = Math.max(260, window.innerHeight - top - extra - tabH - 10) + "px";
@@ -2259,7 +2301,7 @@ function leadSet(k, n, t, reason){
   if(n===S.name){ S.synced = S.synced||{}; S.byLead = S.byLead||{};
     if(t){ S.rec[k] = t; S.memo[k] = {...(S.memo[k]||{}), reason:reason||""}; S.synced[k] = t+"|"+at; S.byLead[k] = by; }
     else { delete S.rec[k]; delete S.synced[k]; delete S.byLead[k]; } }
-  save(); renderTeam();
+  save(); renderTeam(); if(view==="leave") renderLeave();
   toast(t ? `${n}님 ${md(d)} ${LBL[t]}로 정했어요` : `${n}님 ${md(d)} 쉬는 날을 지웠어요`);
 }
 function dayInfo(k){
@@ -2289,14 +2331,14 @@ function wkSet(k, n, v){
   else { const W = S.team.wkp = S.team.wkp||{}, o = W[k] = W[k]||{};
     if(v) o[n] = v; else delete o[n]; if(!Object.keys(o).length) delete W[k];
     shQueue([shRow(k, n, v, "", S.leader||"조장")]); }
-  save(); renderTeam();
+  save(); renderTeam(); if(view==="leave") renderLeave();
   toast(v ? `${n}님 ${md(d)} ${v==="w"?"출근":"쉼"}으로 정했어요` : `${n}님 ${md(d)} 체크를 지웠어요`);
 }
 function teamMng(){
   const {y,m} = {y:new Date().getFullYear(), m:new Date().getMonth()}, lv = teamLeaves(y,m);
   const rows = S.team.crew.map((p,i)=>{ const cnt = lv.filter(x=>x.n===p.n && x.t!=="e").length;
     return `<button class="mrow" data-mi="${i}"><div class="mtop"><b>${esc(p.n)}</b>${p.role==="leader"?'<span class="mtag">조장</span>':p.sub?'<span class="mtag">부조장</span>':""}<span class="mcnt">${(S.team.joined||[]).includes(p.n)||p.n===S.name?'<em class="jn">가입함</em>':'<em class="jn no">미가입</em>'} 이번 달 쉰 날 ${cnt}일</span></div>${p.fixed&&fxText(p.fixed)?`<div class="mfix">요일 고정 ${fxText(p.fixed)}</div>`:""}<div class="mnote">${esc(p.note||"특이사항 없음")}</div></button>`; }).join("");
-  return `<div class="tboard" style="padding:4px 16px">${rows}</div>
+  return `<div class="tlinks" style="justify-content:flex-start;margin:0 0 6px"><button id="toToday">‹ 오늘 현황</button></div><div class="tboard" style="padding:4px 16px">${rows}</div>
     <div class="madd"><input id="newName" maxlength="10" placeholder="새 조원 이름"><button id="addBtn">추가</button></div>
     <button class="tcta" id="invite" style="background:var(--card);color:var(--discovery);border:1.5px solid var(--discovery)">조원 초대 링크 복사</button>
     <p class="subl">조원을 누르면 요일 고정 퇴근(예: 평일 5시, 월·목 5시)과 특이사항을 정하거나 부조장을 정할 수 있어요.</p>`;
@@ -2324,7 +2366,8 @@ function bindTeam(){
   if(q("nban")) q("nban").onclick = noteSheet;
   if(q("bulk")) q("bulk").onclick = bulkModal;
   V.querySelectorAll("[data-pick]").forEach(b=>{ b.onclick = ()=>teamPick(b.dataset.pick); b.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); teamPick(b.dataset.pick); } }; });
-  if(q("upc")) q("upc").onclick = ()=>{ tsub = "month"; go("team"); };
+  if(q("toMng")) q("toMng").onclick = ()=>{ tsub = "mng"; go("team"); };
+  if(q("toToday")) q("toToday").onclick = ()=>{ tsub = "today"; go("team"); };
   if(q("logout")) q("logout").onclick = ()=>{ S.leader = null; cat = "me"; save(); applyRole(); go("today"); toast("로그아웃했어요"); };
   if(q("share")) q("share").onclick = ()=>tText(tShare(), "조 단톡방에 보낼 문구");
   if(q("nudge")) q("nudge").onclick = ()=>tText(`${members().filter(p=>p.r==="").map(p=>p.n).join(", ")}님, 오늘 몇 시 퇴근 가능한지 앱에서 체크 부탁드려요.`, "아직 체크 안 한 사람");
@@ -2440,12 +2483,13 @@ function applyRole(){
   document.body.classList.toggle("lead", cat==="team");
   document.getElementById("meName").textContent = S.name || "";
   document.getElementById("teamName").textContent = teamFull();
-  document.getElementById("navMe").hidden = cat!=="me";
-  document.getElementById("navTeam").hidden = cat!=="team";
+  document.getElementById("navMe").hidden = false;
+  document.getElementById("navTeam").hidden = true;
+  document.getElementById("tabTeam").hidden = !L; document.getElementById("navMeIn").style.setProperty("--tn", L?5:4);   // 우리조 탭은 조장·부조장만
   const tr = document.getElementById("topRight");
   document.getElementById("langb").innerHTML = `${GLOBE}<span>${(LANGS.find(x=>x[0]===(S.lang||"ko"))||LANGS[0])[1]}</span>`;
   tr.innerHTML = (L
-    ? `<button class="bellb" id="bellb" aria-label="새 소식"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${pendCount()?`<i>${pendCount()>99?"99+":pendCount()}</i>`:""}</button><div class="seg" role="group" aria-label="화면 선택"><button data-c="me" class="${cat==="me"?"on":""}">내 근무</button><button data-c="team" class="${cat==="team"?"on":""}">우리 조</button></div>`
+    ? `<button class="bellb" id="bellb" aria-label="새 소식"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${pendCount()?`<i>${pendCount()>99?"99+":pendCount()}</i>`:""}</button>`
     : "");
   document.getElementById("langb").onclick = langModal;
   tr.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ if(cat===b.dataset.c) return; cat = b.dataset.c; applyRole(); go(cat==="team"?"team":"today"); });
@@ -2523,6 +2567,7 @@ const I18N = {
 "연차·휴가":["Leave","Отпуск","Taʼtil","නිවාඩු"],"오늘 출근":["Working today","Сегодня на работе","Bugun ishda","අද වැඩ"],"아직 안 정함":["Not decided","Не решено","Hal qilinmagan","තීරණය නැත"],
 "반장님께 보내기":["Send to foreman","Отправить бригадиру","Brigadirga yuborish","යවන්න"],"글로 보내기":["Send as text","Отправить текстом","Matn yuborish","පෙළ ලෙස"],"이미지로 보내기":["Send as image","Отправить картинкой","Rasm yuborish","රූපයක් ලෙස"],"옆으로 밀면 이미지로도 보낼 수 있어요.":["Swipe sideways to send as an image.","Смахните, чтобы отправить картинкой.","Rasm uchun yonga suring.","රූපය සඳහා පැත්තට තල්ලු කරන්න."],
 "기록":["Record","Табель","Tabel","වාර්තාව"],"할일":["To-do","Дела","Vazifa","වැඩ"],
+"우리조":["Team","Бригада","Jamoa","කණ්ඩායම"],"날짜를 눌러 대신 넣어주세요":["Tap a date to set it for them","Нажмите дату, чтобы отметить","Sanani bosib belgilang","දිනය ඔබා ඇතුළත් කරන්න"],"이날 출근하나요?":["Working this day?","Работает в этот день?","Shu kuni ishlaydimi?","මේ දින වැඩද?"],
 "할 일 리스트":["To-do list","Список дел","Vazifalar","කළ යුතු දේ"],
 "날짜를 눌러 할 일을 적어두세요":["Tap a date to write your to-dos","Нажмите на дату, чтобы записать дела","Vazifani yozish uchun sanani bosing","කළ යුතු දේ ලිවීමට දිනය ඔබන්න"],
 "할 일 적기":["Add to-do","Добавить дело","Vazifa qoʻshish","එකතු කරන්න"],
@@ -3722,18 +3767,20 @@ async function mealPull(){
 }
 
 function go(v){
+  if(v==="team" && !isLeader()) v = "today";
+  if(v!=="admin"){ cat = v==="team" ? "team" : "me"; document.body.classList.toggle("lead", cat==="team"); }
   view = v; if(v!=="admin"){ syncFromLead(); syncAllOut(); wxLoad(); shPull(); } else shPullAll();
   ["team","today","leave","sheet","todo","admin"].forEach(x=>document.getElementById("v-"+x).hidden = x!==v);
   document.body.classList.toggle("tdbg", v==="todo");   // 할 일 리스트만 흰 배경 (내 공간 느낌)
   document.body.classList.toggle("wide", v==="admin");
   if(v==="admin"){ document.getElementById("navMe").hidden = true; document.getElementById("navTeam").hidden = true; renderAdmin(); }
-  else if(view==="admin" || true){ document.getElementById("navMe").hidden = cat!=="me"; document.getElementById("navTeam").hidden = cat!=="team"; }
+  else { document.getElementById("navMe").hidden = false; document.getElementById("navTeam").hidden = true; }
   document.querySelectorAll("#navMe button").forEach(b=>b.classList.toggle("on", b.dataset.v===v));
   if(v==="team") renderTeam();
   if(v==="today") renderToday(); if(v==="leave") renderLeave(); if(v==="sheet") renderSheet(); if(v==="todo") renderTodo();
   window.scrollTo(0,0);
 }
-document.querySelectorAll("#navMe button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.querySelectorAll("#navMe button").forEach(b=>b.onclick=()=>{ if(b.dataset.v==="team") tsub = "today"; go(b.dataset.v); });
 document.querySelectorAll("#navTeam button").forEach(b=>b.onclick=()=>{ tsub = b.dataset.s; go("team"); });
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden && !reading) go(view); });
 applyRole();
@@ -3806,11 +3853,11 @@ function remStrip(){
 
 /* ===== 옆으로 밀어서 화면 넘기기 (하단 탭도 그대로) ===== */
 const PAGES = {me:["today","leave","sheet","todo"], team:["today","month","mng"]};
-function pgList(){ return cat==="team" ? PAGES.team : PAGES.me; }
-function pgIdx(){ return cat==="team" ? PAGES.team.indexOf(tsub) : PAGES.me.indexOf(view); }
+function pgList(){ return isLeader() ? PAGES.me.concat(["team"]) : PAGES.me; }
+function pgIdx(){ return pgList().indexOf(view); }
 function pgGo(i, dir){
   const sec = document.getElementById("v-"+view);
-  if(cat==="team"){ tsub = PAGES.team[i]; go("team"); } else go(PAGES.me[i]);
+  if(pgList()[i]==="team") tsub = "today"; go(pgList()[i]);
   const nsec = document.getElementById("v-"+view);
   [sec, nsec].forEach(s=>{ s.style.transition = ""; s.style.transform = ""; s.style.opacity = ""; });
   nsec.classList.remove("sl-l","sl-r"); void nsec.offsetWidth; nsec.classList.add(dir>0 ? "sl-r" : "sl-l");
